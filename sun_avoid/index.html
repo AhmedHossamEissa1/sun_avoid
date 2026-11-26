@@ -105,8 +105,6 @@ h3{margin:0 0 10px;font-size:1rem}
 .seg{display:flex;gap:6px;align-items:center;margin-bottom:10px;font-size:.9rem;color:var(--mut)}
 .seg button{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:6px 14px;cursor:pointer}
 .seg button.on{background:var(--sun);color:#2a1700;border-color:var(--sun);font-weight:700}
-.livebox{background:var(--card2);border-radius:12px;padding:12px;margin-bottom:10px;line-height:1.8;font-size:.92rem}
-.lnow{font-size:1.15rem;font-weight:700}
 .map{height:300px;border-radius:12px;overflow:hidden;direction:ltr;background:var(--card2)}
 svg.fb{width:100%;height:auto;display:block;background:var(--card2);border-radius:12px}
 .vehwrap{display:flex;justify-content:center;overflow-x:auto;padding:8px 18px 4px}
@@ -140,7 +138,6 @@ svg.fb{width:100%;height:auto;display:block;background:var(--card2);border-radiu
 .sw{display:inline-block;width:18px;height:18px;border-radius:5px;margin-inline-end:8px;vertical-align:-4px}
 .seatinfo{margin-top:10px;font-size:.9rem;line-height:1.8;min-height:1.8em;color:var(--mut)}
 .seatinfo.on{color:var(--txt)}
-.lcap{font-size:.8rem;color:var(--mut);margin:12px 0 6px}
 .note{color:var(--mut);font-size:.8rem;line-height:1.8}
 .recent #recentList button{display:block;width:100%;text-align:start;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer;font-size:.9rem;line-height:1.6}
 .recent #recentList button:hover{border-color:var(--mut)}
@@ -199,20 +196,8 @@ svg.fb{width:100%;height:auto;display:block;background:var(--card2);border-radiu
         <button type="button" class="ghost" id="btnShare" hidden>📤 <span data-i="shareBtn"></span></button>
         <a class="ghost" id="btnWa" target="_blank" rel="noopener">💬 <span data-i="waBtn"></span></a>
         <button type="button" class="ghost" id="btnCopy">🔗 <span data-i="copyBtn"></span></button>
-        <button type="button" class="ghost" id="btnLive" data-i="liveBtn"></button>
       </div>
       <div class="info" id="info"></div>
-    </div>
-
-    <div class="card" id="livePanel" hidden>
-      <h3 data-i="liveTitle"></h3>
-      <div class="livebox" id="liveStatus"></div>
-      <div id="liveMapBox" hidden>
-        <div class="lcap" data-i="liveMapCap"></div>
-        <div class="vehwrap"><div class="veh" id="liveSeatMap"></div></div>
-        <div class="slegend" id="liveLegend"></div>
-      </div>
-      <button type="button" class="ghost" id="liveStop" data-i="liveStop" style="margin-top:12px"></button>
     </div>
 
     <div class="card">
@@ -282,7 +267,7 @@ function densify(pts, step) {
 // شدة الأشعة المباشرة (W/m²) بنموذج Meinel وكتلة هوائية Kasten-Young
 function airMass(alt) { return 1 / (Math.sin(alt * RAD) + 0.50572 * Math.pow(alt + 6.07995, -1.6364)); }
 function dni(alt) { return alt <= 0 ? 0 : 1353 * Math.pow(0.7, Math.pow(airMass(alt), 0.678)); }
-// الشمس جاية منين بالنسبة لاتجاه الحركة (للشريط الزمني والوضع المباشر)
+// الشمس جاية منين بالنسبة لاتجاه الحركة (للشريط الزمني)
 function classify(alt, az, head) {
   if (alt < 2) return { cls: 'night' };
   const rel = (az - head) * RAD, sr = Math.sin(rel);
@@ -312,18 +297,18 @@ function prepare(coords) {
   }
   return { chunks, total, coords };
 }
-function evaluate(prep, startMs, durMs, cloudFn) {
+function evaluate(prep, startMs, durMs) {
   const sum = { right: 0, left: 0, front: 0, back: 0, night: 0, high: 0 };
-  let cl = 0, tot = 0;
+  let tot = 0;
   const out = [];
   for (const ch of prep.chunks) {
     const t0 = startMs + ch.f0 * durMs, t1 = startMs + ch.f1 * durMs, dt = t1 - t0, tm = (t0 + t1) / 2;
     const sp = sunPos(new Date(tm), ch.mid[0], ch.mid[1]);
     const c = classify(sp.alt, sp.az, ch.head);
-    cl += (cloudFn ? cloudFn(tm) : 1) * dt; tot += dt; sum[c.cls] += dt;
+    tot += dt; sum[c.cls] += dt;
     out.push({ a: ch.a, b: ch.b, cls: c.cls, t0, t1 });
   }
-  return { chunks: out, sum, total: tot || durMs, cloudAvg: tot ? cl / tot : 1 };
+  return { chunks: out, sum, total: tot || durMs };
 }
 
 // ===== شكل المركبات والكراسي =====
@@ -443,7 +428,7 @@ function litTable(key, relDeg, alt) {
 }
 function sunStrength(alt) { return Math.min(1, dni(alt) / 800); }
 // الشمس اللي هتاخدها كل كرسي طول المشوار (بالمللي ثانية المكافئة لشمس كاملة)
-function seatExposure(prep, startMs, durMs, cloudFn, vehKey) {
+function seatExposure(prep, startMs, durMs, vehKey) {
   const n = vehicleSeats(vehKey).seats.length, eq = new Float64Array(n);
   let tot = 0;
   for (const ch of prep.chunks) {
@@ -451,7 +436,7 @@ function seatExposure(prep, startMs, durMs, cloudFn, vehKey) {
     tot += dt;
     const sp = sunPos(new Date(tm), ch.mid[0], ch.mid[1]);
     if (sp.alt < 2) continue;
-    const w = sunStrength(sp.alt) * (cloudFn ? cloudFn(tm) : 1) * dt;
+    const w = sunStrength(sp.alt) * dt;
     const lit = litTable(vehKey, ((sp.az - ch.head) % 360 + 360) % 360, sp.alt);
     for (let i = 0; i < n; i++) eq[i] += lit[i] * w;
   }
@@ -526,8 +511,14 @@ function interp(w, arr, ms) {
   if (a == null || b == null) return a == null ? b : a;
   return a + (b - a) * f;
 }
-function makeCloudFn(w) {
-  return ms => { const c = interp(w, w.cloud, ms); return c == null ? 1 : 1 - 0.85 * Math.min(100, Math.max(0, c)) / 100; };
+// متوسط الغيم (%) طول المشوار. للعرض كرسالة بس، ومش داخل في أي حساب.
+function cloudAverage(w, startMs, endMs) {
+  let sum = 0, n = 0;
+  for (let t = startMs; t <= endMs + 1; t += 600000) {
+    const c = interp(w, w.cloud, t);
+    if (c != null) { sum += Math.min(100, Math.max(0, c)); n++; }
+  }
+  return n ? sum / n : null;
 }
 function b64e(s) {
   const bytes = new TextEncoder().encode(s); let bin = '';
@@ -567,7 +558,7 @@ const I18N = {
     fromCache: 'الطريق ده محفوظ من قبل، فاتحسب من غير نت.',
     sitAny: "اقعد في أي كرسي",
     why_far: "الشمس مش هتدخل على الكراسي أغلب الوقت (فوق راسك أو في اتجاه مش هيضايقك).",
-    why_night: 'الشمس تحت الأفق أغلب المشوار.', why_cloud: 'الجو غايم أغلب الوقت، فالشمس مش هتضايقك.', 
+    why_night: 'الشمس تحت الأفق أغلب المشوار.',
     min: 'د', durText: 'المشوار حوالي {n} دقيقة',
     tlTitle: "اتجاه الشمس على مدار المشوار",
     legRight: 'على اليمين', legLeft: 'على الشمال', legFB: 'قدام أو ورا', legNight: 'ليل أو فوق راسك',
@@ -579,7 +570,7 @@ const I18N = {
     wLine: 'الطقس وقت التحرك: غيم {c}% · حرارة {t}° · UV {u} ({l})',
     wFail: 'ماقدرتش أجيب الطقس، فالحساب على سما صافية.',
     uv_low: 'منخفض', uv_mod: 'متوسط', uv_high: 'عالي', uv_vhigh: 'عالي جدًا', uv_ext: 'شديد',
-    cloudNote: "اليوم فيه غيوم، فالشمس ممكن تبقى أخف. بس ألوان الكراسي معروضة كأن السما صافية، لأن الغيوم ممكن تختفي في أي لحظة، فمش هتأثر على النتيجة.",
+    cloudNote: "فيه غيوم وقت المشوار (حوالي {c}%). الغيوم مش محسوبة في النتيجة، والألوان معروضة كأن السما صافية.",
     sunLine: 'شروق {r} · غروب {s}',
     warnCross: 'المشوار هيعدي على الغروب ({s})، وبعده مفيش شمس.',
     warnGolden: 'المشوار قريب من الغروب ({s})، والشمس الواطية بتبقى قوية على الشباك.',
@@ -588,13 +579,8 @@ const I18N = {
     shareBtn: 'مشاركة', waBtn: 'واتساب', copyBtn: 'نسخ الرابط', copied: 'اتنسخ ✓',  shareAny: "أي كرسي",
     shareText: '{ans} في مشوار {from} ← {to} الساعة {time}.',
     retTitle: 'الرجوع', retTime: 'ميعاد الرجوع', retGo: 'احسب الرجوع',
-    liveBtn: '🧭 وضع مباشر', liveTitle: 'وضع مباشر',  liveWait: 'مستني إشارة الـGPS...',
-    liveNow: 'الشمس دلوقتي: {where}',  
-    liveRemainAny: "باقي المشوار: أي كرسي.", liveOff: 'إنت بعيد عن الطريق المحسوب بحوالي {m} متر، فالحساب مش دقيق.',
-    liveStop: 'إيقاف',
-    where_right: 'على اليمين', where_left: 'على الشمال', where_fb: 'قدام أو ورا', where_night: 'مش موجودة (ليل)', where_high: 'فوق راسك',
     recentTitle: 'آخر مشاويرك', recentClear: 'مسح',
-    note: "الحساب بيعتمد على مكان الشمس واتجاه الطريق وشدتها والغيم، وعلى شكل تقريبي للعربية (مقاسات الشبابيك والكراسي). مابيحسبش ضل العمارات والأشجار ولا الستاير. الطريق المتحسب ممكن يختلف عن طريق المواصلة الفعلي.",
+    note: "الحساب بيعتمد على مكان الشمس واتجاه الطريق وشدتها، وعلى شكل تقريبي للعربية (مقاسات الشبابيك والكراسي). مابيحسبش ضل العمارات والأشجار ولا الستاير. الطريق المتحسب ممكن يختلف عن طريق المواصلة الفعلي، ومدة المشوار تقديرية (وقت الطريق الفاضي × معامل زحمة ووقفات).",
     noteLine: 'القطر والترام محسوبين على خط مستقيم بين المكانين وسرعة تقريبية، فالدقة معاهم أقل.',
     v_minivan: "ميكروباص صغير (6 كراسي)",
     sitAt: "اقعد في {seat}",
@@ -632,12 +618,6 @@ const I18N = {
     word_left: "الشمال",
     word_right: "اليمين",
     shareSeat: "اقعد في {seat}",
-    liveTapSeat: "اضغط على الكرسي اللي قاعد عليه عشان أتابع الشمس عليه.",
-    liveMove: "الشمس عليك دلوقتي. لو تقدر انقل على {seat}.",
-    liveStuck: "الشمس عليك دلوقتي، ومفيش كرسي أحسن منه بفرق كبير.",
-    liveOk: "الشمس مش عليك دلوقتي.",
-    liveRemainBest: "أحسن كرسي لباقي المشوار: {seat}.",
-    liveMapCap: "الكراسي لباقي المشوار",
     orBlue: " (أو أي كرسي أزرق)",
     seatStarNote: "⭐ معناها أقل كراسي شمس.",
     govPick: "اختار المحافظة",
@@ -668,7 +648,7 @@ const I18N = {
     fromCache: 'Used a previously saved route, so this worked offline.',
     sitAny: "Any seat is fine",
     why_far: "The sun mostly won't reach the seats (overhead or at an angle that doesn't bother you).",
-    why_night: 'The sun is below the horizon for most of the trip.', why_cloud: "It's mostly cloudy, so the sun shouldn't bother you.", 
+    why_night: 'The sun is below the horizon for most of the trip.',
     min: 'min', durText: 'Trip takes about {n} min',
     tlTitle: "Sun direction along the trip",
     legRight: 'On the right', legLeft: 'On the left', legFB: 'Ahead or behind', legNight: 'Night or overhead',
@@ -680,7 +660,7 @@ const I18N = {
     wLine: 'Weather at departure: {c}% clouds · {t}° · UV {u} ({l})',
     wFail: "Couldn't get the weather, so this assumes a clear sky.",
     uv_low: 'low', uv_mod: 'moderate', uv_high: 'high', uv_vhigh: 'very high', uv_ext: 'extreme',
-    cloudNote: "It's cloudy today, so the sun may be weaker. The seat colors still assume a clear sky, since clouds can clear up at any moment, so they don't change the result.",
+    cloudNote: "There are clouds during the trip (about {c}%). Clouds are not counted in the result; the colors assume a clear sky.",
     sunLine: 'Sunrise {r} · Sunset {s}',
     warnCross: 'The trip crosses sunset ({s}); after that there is no sun.',
     warnGolden: 'The trip is close to sunset ({s}); the low sun is strong through the windows.',
@@ -689,13 +669,8 @@ const I18N = {
     shareBtn: 'Share', waBtn: 'WhatsApp', copyBtn: 'Copy link', copied: 'Copied ✓',  shareAny: "Any seat",
     shareText: '{ans} on the trip {from} → {to} at {time}.',
     retTitle: 'Return trip', retTime: 'Return time', retGo: 'Calculate return',
-    liveBtn: '🧭 Live mode', liveTitle: 'Live mode',  liveWait: 'Waiting for GPS...',
-    liveNow: 'Sun right now: {where}',  
-    liveRemainAny: "Rest of the trip: any seat.", liveOff: "You're about {m} m off the planned route, so this is less accurate.",
-    liveStop: 'Stop',
-    where_right: 'on the right', where_left: 'on the left', where_fb: 'ahead or behind', where_night: 'none (night)', where_high: 'overhead',
     recentTitle: 'Recent trips', recentClear: 'Clear',
-    note: "The estimate uses the sun's position, road direction, sun strength, clouds and an approximate vehicle shape (window and seat sizes). It ignores shade from buildings and trees, and curtains. The computed route may differ from the vehicle's actual route.",
+    note: "The estimate uses the sun's position, road direction, sun strength and an approximate vehicle shape (window and seat sizes). It ignores shade from buildings and trees, and curtains. The computed route may differ from the vehicle's actual route, and the trip time is an estimate (free-flow road time × a traffic and stops factor).",
     noteLine: 'Trains and trams are computed on a straight line between the two places at an approximate speed, so they are less accurate.',
     v_minivan: "Mini van (6 seats)",
     sitAt: "Sit in {seat}",
@@ -733,12 +708,6 @@ const I18N = {
     word_left: "left",
     word_right: "right",
     shareSeat: "Sit in {seat}",
-    liveTapSeat: "Tap the seat you are sitting on so I can track the sun on it.",
-    liveMove: "The sun is on you now. Move to {seat} if you can.",
-    liveStuck: "The sun is on you now, and no seat is much better.",
-    liveOk: "The sun is not on you right now.",
-    liveRemainBest: "Best seat for the rest of the trip: {seat}.",
-    liveMapCap: "Seats for the rest of the trip",
     orBlue: " (or any blue seat)",
     seatStarNote: "⭐ marks the seats with the least sun.",
     govPick: "Choose governorate",
@@ -773,8 +742,13 @@ const shortName = n => n.split(/[,،]/).slice(0, 3).map(s => s.trim()).join(LANG
 const err = (key, params) => { const e = new Error(key); e.key = key; e.params = params; return e; };
 
 const LINE_MODES = ['train', 'tram'];
-const ROAD_FACTOR = 1.3; // المواصلات بتقف وتحمّل أبطأ من وقت OSRM
+const CLOUD_MSG_MIN = 30; // أقل متوسط غيم (%) تظهر عنده رسالة الغيوم
+// وقت OSRM هو وقت عربية ملاكي على طريق فاضي. بنضربه في معامل زحمة ووقفات حسب نوع المواصلة (تقديري، عدّله على حسب مشاويرك الحقيقية).
+const TRAFFIC = { car: 1.2, minivan: 1.35, microbus: 1.4, bus: 1.55 };
+const TRAFFIC_DEFAULT = 1.4;
+// القطر والترام محسوبين على خط مستقيم بين المكانين، فبنزود المسافة لأن السكة الحقيقية أطول من الخط المستقيم
 const SPEEDS = { train: 70, tram: 18 };
+const LINE_DETOUR = 1.15;
 
 function applyTexts(root) {
   root.querySelectorAll('[data-i]').forEach(e => { e.textContent = T(e.dataset.i); });
@@ -1148,18 +1122,17 @@ async function run(opts) {
     const startMs = new Date(Y, M - 1, D, h, m).getTime();
 
     let durMs;
-    if (mode === 'line') durMs = dist * 3.6 / SPEEDS[veh] * 1000;
-    else durMs = route.durationSec * 1000 * ROAD_FACTOR;
+    if (mode === 'line') durMs = dist * LINE_DETOUR / (SPEEDS[veh] / 3.6) * 1000;
+    else durMs = route.durationSec * 1000 * (TRAFFIC[veh] || TRAFFIC_DEFAULT);
 
     const mid = route.coords[Math.floor(route.coords.length / 2)];
     let weather = null, weatherFailed = false;
     if (navigator.onLine === false) weatherFailed = true;
     else { try { weather = await fetchWeather(mid[1], mid[0], startMs, startMs + durMs + 3600e3); } catch (e) { weatherFailed = true; } }
-    const cloudFn = weather ? makeCloudFn(weather) : null;
     const prep = prepare(route.coords);
-    const res = evaluate(prep, startMs, durMs, cloudFn);
-    // الألوان محسوبة على سما صافية (null) عن قصد: الغيم بيتغير بسرعة فمش بيدخل في الحساب. الطقس بيتعرض كمعلومة بس.
-    const sm = summarizeSeats(veh, seatExposure(prep, startMs, durMs, null, veh));
+    const res = evaluate(prep, startMs, durMs);
+    // الألوان محسوبة على سما صافية عن قصد: الغيم مش داخل في الحساب نهائيًا، وبيتعرض كرسالة بس.
+    const sm = summarizeSeats(veh, seatExposure(prep, startMs, durMs, veh));
     const first = route.coords[0];
     const sunT = sunTimes(startMs, first[1], first[0]);
 
@@ -1259,7 +1232,8 @@ function renderInfo() {
     const c = interp(weather, weather.cloud, startMs), t = interp(weather, weather.temp, startMs), u = interp(weather, weather.uv, startMs);
     if (c != null) {
       lines.push(['', T('wLine', { c: Math.round(c), t: t == null ? '–' : Math.round(t), u: u == null ? '–' : nf.format(u), l: u == null ? '–' : uvLabel(u) })]);
-      if (ctx.res.cloudAvg < 0.7) lines.push(['', T('cloudNote')]);
+      const ca = cloudAverage(weather, startMs, endMs);
+      if (ca != null && ca >= CLOUD_MSG_MIN) lines.push(['', T('cloudNote', { c: Math.round(ca) })]);
     }
   } else if (ctx.weatherFailed) lines.push(['', T('wFail')]);
   if (sunT.rise && sunT.set) lines.push(['', T('sunLine', { r: fmtT(sunT.rise), s: fmtT(sunT.set) })]);
@@ -1319,69 +1293,6 @@ $('btnCopy').onclick = async () => {
   const sp = $('btnCopy').querySelector('span'); sp.textContent = T('copied');
   setTimeout(() => { sp.textContent = T('copyBtn'); }, 1800);
 };
-
-// ---- الوضع المباشر ----
-const live = { watch: null, timer: null, pos: null, seat: null, lock: null };
-function whereTxt(cls) { return T(cls === 'right' ? 'where_right' : cls === 'left' ? 'where_left' : cls === 'night' ? 'where_night' : cls === 'high' ? 'where_high' : 'where_fb'); }
-function startLive() {
-  if (!ctx) return;
-  if (!navigator.geolocation) { setMsg(T('errGeo')); return; }
-  live.seat = null;
-  $('livePanel').hidden = false;
-  if (live.watch != null) navigator.geolocation.clearWatch(live.watch);
-  live.watch = navigator.geolocation.watchPosition(
-    p => { live.pos = p; updateLive(); },
-    () => { $('liveStatus').textContent = T('errLoc'); },
-    { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
-  clearInterval(live.timer); live.timer = setInterval(updateLive, 15000);
-  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { live.lock = l; }).catch(() => {}); } catch (e) {}
-  updateLive();
-  $('livePanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
-function stopLive() {
-  if (live.watch != null) navigator.geolocation.clearWatch(live.watch);
-  live.watch = null; clearInterval(live.timer); live.pos = null;
-  try { if (live.lock) live.lock.release(); } catch (e) {}
-  live.lock = null; $('livePanel').hidden = true;
-}
-function updateLive() {
-  const box = $('liveStatus');
-  if (!ctx || $('livePanel').hidden) return;
-  if (!live.pos) { box.textContent = T('liveWait'); return; }
-  const c = live.pos.coords, lat = c.latitude, lng = c.longitude;
-  let bi = 0, bd = Infinity;
-  ctx.prep.chunks.forEach((ch, i) => { const d = haversine(lat, lng, ch.mid[0], ch.mid[1]); if (d < bd) { bd = d; bi = i; } });
-  const ch = ctx.prep.chunks[bi];
-  const gpsHead = (typeof c.heading === 'number' && !isNaN(c.heading) && (c.speed || 0) > 2) ? c.heading : null;
-  const head = gpsHead != null ? gpsHead : ch.head;
-  const now = Date.now(), sp = sunPos(new Date(now), lat, lng);
-  const cur = classify(sp.alt, sp.az, head);
-  let html = '<div class="lnow">' + esc(T('liveNow', { where: whereTxt(cur.cls) })) + '</div>', sm = null;
-  if (bd > 400) html += '<div class="line warn">' + esc(T('liveOff', { m: Math.round(bd) })) + '</div>';
-  else {
-    const rem = [[lng, lat]].concat(ctx.route.coords.slice(ch.i1));
-    if (pathLength(rem) > 200) {
-      sm = summarizeSeats(ctx.veh, seatExposure(prepare(rem), now, ctx.durMs * (1 - ch.f0), null, ctx.veh));
-      if (live.seat == null) html += '<div>' + esc(T('liveTapSeat')) + '</div>';
-      else {
-        let nowSun = 0;
-        if (sp.alt >= 2) nowSun = litTable(ctx.veh, ((sp.az - head) % 360 + 360) % 360, sp.alt)[live.seat] * sunStrength(sp.alt);
-        const mine = sm.seats[live.seat];
-        if (nowSun > 0.25) html += '<div>' + esc(sm.bestSeat.id !== live.seat && mine.e - sm.bestSeat.e >= 0.05 ? T('liveMove', { seat: seatLabel(sm.bestSeat) }) : T('liveStuck')) + '</div>';
-        else html += '<div>' + esc(T('liveOk')) + '</div>';
-      }
-      html += '<div>' + esc(sm.allBlue ? T('liveRemainAny') : T('liveRemainBest', { seat: seatLabel(sm.bestSeat) })) + '</div>';
-    }
-  }
-  box.innerHTML = html;
-  $('liveMapBox').hidden = !sm;
-  if (sm) {
-    renderSeatMap($('liveSeatMap'), sm, { selected: live.seat, onPick: st => { live.seat = live.seat === st.id ? null : st.id; updateLive(); } });
-    renderLegend($('liveLegend'));
-  }
-}
-$('btnLive').onclick = startLive;
-$('liveStop').onclick = stopLive;
 
 // ---- آخر المشاوير ----
 function saveRecent(pts, veh) {
