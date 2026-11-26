@@ -1,4 +1,4 @@
-const CACHE = 'sun-side-v10';
+const CACHE = 'sun-side-v11';
 // من غير 'index.html': كلاودفلير بيحوّله لـ '/' بـ redirect، والمتصفح بيرفض صفحة redirect جاية من الكاش
 const ASSETS = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
