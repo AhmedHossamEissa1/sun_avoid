@@ -1,1385 +1,2853 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0f1420">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="اقعد فين؟">
-<title>اقعد فين؟</title>
-<style>
-:root{
-  --bg:#0f1420; --bg2:#26314d; --card:#171e2e; --card2:#1d2638; --line:#2a3550;
-  --txt:#eef2fb; --mut:#93a0bc; --sun:#ffb02e; --right:#ff9f1c; --left:#3ea6ff;
-  --neutral:#6b7690; --night:#394260; --ok:#3ddc97; --bad:#ff8a8a; color-scheme:dark;
-}
-:root[data-theme=light]{
-  --bg:#f3f5fb; --bg2:#e1e8f8; --card:#ffffff; --card2:#eef1f8; --line:#d3dae9;
-  --txt:#151b2b; --mut:#59657f; --sun:#e08a00; --right:#e07b00; --left:#1e88e5;
-  --neutral:#8a94ab; --night:#aeb6c9; --ok:#0d9f63; --bad:#c62828; color-scheme:light;
-}
-@media (prefers-color-scheme:light){
-  :root:not([data-theme]){
-    --bg:#f3f5fb; --bg2:#e1e8f8; --card:#ffffff; --card2:#eef1f8; --line:#d3dae9;
-    --txt:#151b2b; --mut:#59657f; --sun:#e08a00; --right:#e07b00; --left:#1e88e5;
-    --neutral:#8a94ab; --night:#aeb6c9; --ok:#0d9f63; --bad:#c62828; color-scheme:light;
-  }
-}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:radial-gradient(1200px 500px at 50% -200px,var(--bg2) 0,var(--bg) 60%) no-repeat,var(--bg);
-  color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh;
-  padding:max(16px,env(safe-area-inset-top)) 16px max(40px,env(safe-area-inset-bottom))}
-.wrap{max-width:580px;margin:0 auto}
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-h1{font-size:1.5rem;margin:6px 0;display:flex;gap:10px;align-items:center}
-.tb{display:flex;gap:6px}
-.sq{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:7px 11px;cursor:pointer;font:inherit;font-size:.9rem}
-.sub{color:var(--mut);margin:0 0 18px;font-size:.95rem;line-height:1.7}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
-label{display:block;font-size:.85rem;color:var(--mut);margin:0 0 6px}
-.field{position:relative;margin-bottom:12px}
-input,select,button,summary{font:inherit}
-input[type=text],input[type=time],input[type=date],input[type=number],select{
-  width:100%;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px 14px;outline:none;min-width:0}
-input:focus,select:focus{border-color:var(--sun)}
-.inwrap{display:flex;gap:6px}
-select.gov{margin-bottom:6px}
-input:disabled{opacity:.6;cursor:not-allowed}
-.ib{flex:0 0 auto;width:42px;background:var(--card2);border:1px solid var(--line);border-radius:12px;cursor:pointer;font-size:1rem;color:var(--txt)}
-.ib:hover{border-color:var(--mut)}
-.sug{position:absolute;z-index:6;inset-inline:0;top:100%;margin-top:4px;background:var(--card2);border:1px solid var(--line);
-  border-radius:12px;overflow:hidden;box-shadow:0 12px 30px #0006}
-.srow{padding:10px 14px;font-size:.9rem;cursor:pointer;border-bottom:1px solid var(--line);line-height:1.5;display:flex;justify-content:space-between;gap:8px;align-items:center}
-.srow:last-child{border:0}.srow:hover{background:var(--card)}
-.srow.act{background:var(--card)}
-.sname{font-weight:600}.ssub{color:var(--mut);font-size:.8rem;margin-top:1px}
-.srow.static{cursor:default;color:var(--mut)}.srow.static:hover{background:transparent}
-.xbtn{background:none;border:0;color:var(--mut);cursor:pointer;padding:2px 6px}
-.saverow{display:flex;gap:6px;padding:8px}
-.saverow input{padding:8px 10px}
-.saverow button{background:var(--sun);color:#2a1700;border:0;border-radius:10px;padding:0 14px;cursor:pointer;font-weight:700}
-.tools{display:flex;gap:8px;margin:-4px 0 12px;flex-wrap:wrap}
-.ghost{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:.85rem;text-decoration:none;display:inline-block}
-.ghost:hover{color:var(--txt);border-color:var(--mut)}
-.row{display:flex;gap:10px;margin-bottom:12px}.row>*{flex:1;min-width:0}
-.go{width:100%;border:0;border-radius:14px;padding:14px;font-weight:700;font-size:1.05rem;cursor:pointer;
-  background:linear-gradient(135deg,#ffc53d,#ff8a1f);color:#2a1700}
-.go:disabled{opacity:.6;cursor:wait}
-.msg{color:var(--bad);font-size:.9rem;margin-top:10px;min-height:1em}
-.banner{background:var(--card2);border:1px solid var(--sun);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:.88rem}
-.big{text-align:center;padding:22px 12px}
-.big .arrow{font-size:3rem;line-height:1}
-.big .ans{font-size:1.9rem;font-weight:800;margin:6px 0}
-.big .why{color:var(--mut);line-height:1.8;font-size:.95rem}
-.big.ok .ans{color:var(--ok)}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;text-align:start}
-.stat{background:var(--card2);border-radius:12px;padding:10px 12px;font-size:.88rem}
-.stat b{display:block;font-size:1.15rem;margin-top:2px}
-.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:6px;vertical-align:-1px}
-h3{margin:0 0 10px;font-size:1rem}
-.strip{display:flex;height:24px;border-radius:8px;overflow:hidden;background:var(--night)}
-.strip i{display:block;height:100%}
-.p-right{background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.3) 0 3px,transparent 3px 8px)}
-.p-left{background-image:repeating-linear-gradient(-45deg,rgba(0,0,0,.3) 0 3px,transparent 3px 8px)}
-.p-front,.p-back{background-image:radial-gradient(rgba(0,0,0,.35) 1.2px,transparent 1.5px);background-size:6px 6px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:.8rem;color:var(--mut)}
-.times{display:flex;justify-content:space-between;color:var(--mut);font-size:.8rem;margin-top:6px;gap:8px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.info .line{font-size:.88rem;line-height:1.8;color:var(--mut);padding:2px 0}
-.info .warn{color:var(--sun)}
-.bars{display:flex;align-items:flex-end;gap:3px;height:100px;border-bottom:1px solid var(--line)}
-.bar{flex:1;border:0;border-radius:4px 4px 0 0;background:var(--sun);opacity:.75;cursor:pointer;padding:0;min-width:0}
-.bar.best{background:var(--ok);opacity:1}
-.bar.cur{outline:2px solid var(--txt);outline-offset:1px}
-.bar.sel{opacity:1}
-.axis{display:flex;justify-content:space-between;font-size:.75rem;color:var(--mut);margin-top:6px}
-.cap{font-size:.8rem;color:var(--mut);margin:0 0 10px}
-.bmsg{font-size:.92rem;line-height:1.8;margin-top:10px}
-.bsel{font-size:.85rem;color:var(--mut);margin-top:6px;min-height:1.4em}
-.seg{display:flex;gap:6px;align-items:center;margin-bottom:10px;font-size:.9rem;color:var(--mut)}
-.seg button{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:6px 14px;cursor:pointer}
-.seg button.on{background:var(--sun);color:#2a1700;border-color:var(--sun);font-weight:700}
-.map{height:300px;border-radius:12px;overflow:hidden;direction:ltr;background:var(--card2)}
-svg.fb{width:100%;height:auto;display:block;background:var(--card2);border-radius:12px}
-.vehwrap{display:flex;justify-content:center;overflow-x:auto;padding:8px 18px 4px}
-.veh{--rx:64px;--ry:80px;--tail:18px;position:relative;direction:ltr;display:flex;flex-direction:column;gap:6px;align-items:center;
-  padding:18px 14px 16px;border:3px solid var(--mut);background:linear-gradient(180deg,var(--card2),var(--card));
-  border-radius:var(--rx) var(--rx) var(--tail) var(--tail) / var(--ry) var(--ry) var(--tail) var(--tail);box-shadow:0 5px 16px rgba(0,0,0,.2)}
-.veh.v-microbus{--rx:62px;--ry:78px}.veh.v-minivan{--rx:64px;--ry:84px}
-.veh.v-bus{--rx:44px;--ry:54px;--tail:14px}.veh.v-car{--rx:80px;--ry:104px;--tail:50px}
-.veh.v-train,.veh.v-tram{--rx:72px;--ry:96px;--tail:12px}
-.vwind{width:80%;height:36px;margin-bottom:8px;border-radius:50% 50% 12px 12px / 100% 100% 12px 12px;border:2px solid var(--mut);
-  background:linear-gradient(180deg,rgba(130,200,255,.6),rgba(130,200,255,.15));display:flex;align-items:center;justify-content:center;font-size:.72rem;color:var(--txt)}
-.v-bus .vwind{width:90%}
-.vlight{position:absolute;top:15px;width:15px;height:9px;border-radius:50%;background:#ffe27a;box-shadow:0 0 9px rgba(255,226,122,.9)}
-.vlight.l{left:15%}.vlight.r{right:15%}
-.vtail{position:absolute;bottom:5px;width:15px;height:5px;border-radius:3px;background:#ff5d5d}
-.vtail.l{left:14%}.vtail.r{right:14%}
-.vmir{position:absolute;top:66px;width:12px;height:17px;border-radius:5px;background:var(--mut)}
-.vmir.l{left:-15px}.vmir.r{right:-15px}
-.vwheel{position:absolute;width:9px;height:38px;border-radius:5px;background:#252b3a;border:1px solid #000}
-.vwheel.l{left:-10px}.vwheel.r{right:-10px}.vwheel.f{top:15%}.vwheel.b{bottom:9%}
-.v-train .vwheel,.v-train .vmir,.v-tram .vwheel,.v-tram .vmir{display:none}
-.vrow{display:flex;gap:6px;align-items:center}.vrow.bay{margin-bottom:12px}
-.vnum{width:16px;font-size:.7rem;color:var(--mut);text-align:center;flex:none}
-.seat{width:42px;height:42px;border-radius:10px 10px 6px 6px;border:0;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;color:#1b1200;padding:0;flex:none}
-.seat.f-f{border-bottom:7px solid rgba(0,0,0,.35)}.seat.f-b{border-top:7px solid rgba(0,0,0,.35)}
-.c-blue{background:#4aa8ff}.c-yellow{background:#ffc93c}.c-red{background:#ff5d5d}
-.seat.sel{outline:3px solid var(--txt);outline-offset:2px}
-.seat.drv{background:transparent;border:1px dashed var(--mut);color:var(--mut);font-size:.6rem;cursor:default}
-.aisle{width:18px;flex:none}.gapc{width:42px;flex:none}
-.slegend{display:grid;gap:8px;margin-top:12px;font-size:.88rem;line-height:1.6}
-.sw{display:inline-block;width:18px;height:18px;border-radius:5px;margin-inline-end:8px;vertical-align:-4px}
-.seatinfo{margin-top:10px;font-size:.9rem;line-height:1.8;min-height:1.8em;color:var(--mut)}
-.seatinfo.on{color:var(--txt)}
-.note{color:var(--mut);font-size:.8rem;line-height:1.8}
-.recent #recentList button{display:block;width:100%;text-align:start;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer;font-size:.9rem;line-height:1.6}
-.recent #recentList button:hover{border-color:var(--mut)}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <header class="top">
-    <h1>☀️ <span data-i="title"></span></h1>
-    <div class="tb">
-      <button class="sq" id="btnTheme" type="button" data-tip="themeTip">🌗</button>
-      <button class="sq" id="btnLang" type="button" data-tip="langTip">EN</button>
-    </div>
-  </header>
-  <p class="sub" data-i="sub"></p>
-  <div class="banner" id="banner" hidden></div>
-  <noscript><div class="banner">JavaScript required.</div></noscript>
 
-  <form id="form" class="card" autocomplete="off" novalidate>
-    <div id="slotFrom"></div>
-    <div class="tools">
-      <button type="button" class="ghost" id="swap">⇅ <span data-i="swap"></span></button>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0f1420">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="اقعد فين؟">
+  <title>اقعد فين؟</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap">
+  <style>
+    :root {
+      --bg: #0a0f1e;
+      --card: #131b30;
+      --card2: #1a243d;
+      --line: #26324f;
+      --line2: #3a4a72;
+      --txt: #eef2fb;
+      --mut: #9aa7c4;
+      --sun: #ffb627;
+      --right: #ff9f1c;
+      --left: #3ea6ff;
+      --neutral: #6b7690;
+      --night: #394260;
+      --ok: #3ddc97;
+      --bad: #ff8f8f;
+      --sh: 0 24px 48px -26px rgba(0, 0, 0, .8);
+      --glass: rgba(255, 255, 255, .14);
+      --veh-a: #222e4c;
+      --veh-b: #141c32;
+      --veh-edge: #4b5d8a;
+      --font: "Readex Pro", "IBM Plex Sans Arabic", system-ui, "Segoe UI", Tahoma, Arial, sans-serif;
+      color-scheme: dark;
+    }
+
+    :root[data-theme=light] {
+      --bg: #edf2fa;
+      --card: #ffffff;
+      --card2: #f1f5fc;
+      --line: #dbe3f1;
+      --line2: #bfcbe2;
+      --txt: #0f1a33;
+      --mut: #566383;
+      --sun: #d98200;
+      --right: #e07b00;
+      --left: #1e88e5;
+      --neutral: #8a94ab;
+      --night: #aeb6c9;
+      --ok: #0d9f63;
+      --bad: #c62828;
+      --sh: 0 22px 44px -26px rgba(24, 48, 110, .42);
+      --veh-a: #f7f9fe;
+      --veh-b: #e3eaf7;
+      --veh-edge: #9fb0d2;
+      color-scheme: light;
+    }
+
+    @media (prefers-color-scheme:light) {
+      :root:not([data-theme]) {
+        --bg: #edf2fa;
+        --card: #ffffff;
+        --card2: #f1f5fc;
+        --line: #dbe3f1;
+        --line2: #bfcbe2;
+        --txt: #0f1a33;
+        --mut: #566383;
+        --sun: #d98200;
+        --right: #e07b00;
+        --left: #1e88e5;
+        --neutral: #8a94ab;
+        --night: #aeb6c9;
+        --ok: #0d9f63;
+        --bad: #c62828;
+        --sh: 0 22px 44px -26px rgba(24, 48, 110, .42);
+        --veh-a: #f7f9fe;
+        --veh-b: #e3eaf7;
+        --veh-edge: #9fb0d2;
+        color-scheme: light;
+      }
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    [hidden] {
+      display: none !important
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--txt);
+      font-family: var(--font);
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased
+    }
+
+    button,
+    input,
+    select,
+    summary {
+      font: inherit
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--sun);
+      outline-offset: 2px
+    }
+
+    /* ---------- الهيدر: سما بتتغير مع وقت المشوار ---------- */
+    .hero {
+      position: relative;
+      color: #fff;
+      padding: max(18px, env(safe-area-inset-top)) 16px 0;
+      overflow: hidden;
+      isolation: isolate;
+      --sx: 50%;
+      --sy: 118%
+    }
+
+    .sky {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 1.3s ease;
+      z-index: -3
+    }
+
+    .s-dawn {
+      background: linear-gradient(180deg, #352a6e 0%, #9a4f94 50%, #f7a15f 100%)
+    }
+
+    .s-day {
+      background: linear-gradient(180deg, #123f8c 0%, #2a73cc 55%, #86c5f4 100%)
+    }
+
+    .s-dusk {
+      background: linear-gradient(180deg, #2a2160 0%, #a0457e 52%, #f06b3f 100%)
+    }
+
+    .s-night {
+      background: linear-gradient(180deg, #050816 0%, #0e1738 60%, #1c2a5e 100%)
+    }
+
+    .ph-dawn .s-dawn,
+    .ph-day .s-day,
+    .ph-dusk .s-dusk,
+    .ph-night .s-night {
+      opacity: 1
+    }
+
+    .stars {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      opacity: 0;
+      transition: opacity 1.3s ease;
+      background-repeat: no-repeat;
+      background-image:
+        radial-gradient(1.6px 1.6px at 9% 18%, #fff, transparent), radial-gradient(1.2px 1.2px at 21% 54%, #fff, transparent),
+        radial-gradient(1.8px 1.8px at 33% 12%, #fff, transparent), radial-gradient(1.2px 1.2px at 47% 40%, #dfe6ff, transparent),
+        radial-gradient(1.6px 1.6px at 58% 16%, #fff, transparent), radial-gradient(1.2px 1.2px at 71% 48%, #fff, transparent),
+        radial-gradient(1.8px 1.8px at 84% 20%, #fff, transparent), radial-gradient(1.2px 1.2px at 93% 56%, #dfe6ff, transparent),
+        radial-gradient(1.2px 1.2px at 66% 32%, #fff, transparent), radial-gradient(1.4px 1.4px at 14% 36%, #fff, transparent)
+    }
+
+    .ph-night .stars {
+      opacity: .95
+    }
+
+    .hin {
+      max-width: 580px;
+      margin: 0 auto
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      line-height: 1.2;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, .25)
+    }
+
+    .logo {
+      width: 34px;
+      height: 34px;
+      flex: none
+    }
+
+    .tb {
+      display: flex;
+      gap: 8px
+    }
+
+    .sq {
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, .28);
+      color: #fff;
+      border-radius: 13px;
+      min-width: 42px;
+      height: 42px;
+      padding: 0 12px;
+      cursor: pointer;
+      font-size: .9rem;
+      font-weight: 600;
+      transition: background .2s
+    }
+
+    .sq:hover {
+      background: rgba(255, 255, 255, .26)
+    }
+
+    .sub {
+      margin: 14px 0 0;
+      max-width: 42ch;
+      font-size: .94rem;
+      line-height: 1.95;
+      color: rgba(255, 255, 255, .93);
+      text-shadow: 0 1px 10px rgba(0, 0, 0, .3)
+    }
+
+    .stage {
+      position: relative;
+      height: 138px;
+      margin-top: 4px
+    }
+
+    .arc {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible
+    }
+
+    .arc path {
+      fill: none;
+      stroke: rgba(255, 255, 255, .38);
+      stroke-width: 1.4;
+      stroke-dasharray: 2 6;
+      stroke-linecap: round;
+      vector-effect: non-scaling-stroke
+    }
+
+    .orb {
+      position: absolute;
+      left: var(--sx);
+      top: var(--sy);
+      width: 62px;
+      height: 62px;
+      margin: -31px 0 0 -31px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 38%, #fffbe6 0, #ffd75a 45%, #ffa31a 100%);
+      box-shadow: 0 0 0 14px rgba(255, 200, 80, .17), 0 0 0 32px rgba(255, 200, 80, .08), 0 0 90px 30px rgba(255, 170, 40, .5);
+      transition: left 1.4s cubic-bezier(.25, .8, .2, 1), top 1.4s cubic-bezier(.25, .8, .2, 1), box-shadow .8s
+    }
+
+    .ph-night .orb {
+      background: radial-gradient(circle at 36% 34%, #fff 0, #e3e9ff 55%, #a9b6e8 100%);
+      box-shadow: 0 0 0 10px rgba(200, 215, 255, .1), 0 0 56px 14px rgba(160, 180, 255, .4)
+    }
+
+    .horizon {
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      width: 100%;
+      height: 46px;
+      fill: var(--bg);
+      z-index: 2;
+      display: block
+    }
+
+    /* ---------- الصفحة ---------- */
+    .wrap {
+      max-width: 580px;
+      margin: -30px auto 0;
+      padding: 0 16px max(44px, env(safe-area-inset-bottom));
+      position: relative;
+      z-index: 4
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--sh)
+    }
+
+    h3 {
+      margin: 0 0 12px;
+      font-size: 1.02rem;
+      font-weight: 600
+    }
+
+    .banner {
+      background: var(--card);
+      border: 1px solid var(--sun);
+      border-radius: 16px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      font-size: .88rem;
+      box-shadow: var(--sh)
+    }
+
+    /* ---------- الفورم ---------- */
+    label,
+    .lbl {
+      display: block;
+      font-size: .82rem;
+      font-weight: 500;
+      color: var(--mut);
+      margin: 0 0 7px
+    }
+
+    .route {
+      position: relative;
+      padding-inline-start: 30px
+    }
+
+    #slotFrom {
+      position: relative
+    }
+
+    #slotFrom::after {
+      content: "";
+      position: absolute;
+      inset-inline-start: -23px;
+      top: 20px;
+      bottom: -60px;
+      border-inline-start: 2px dashed var(--line2)
+    }
+
+    .field {
+      position: relative;
+      margin-bottom: 6px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px
+    }
+
+    .field>label {
+      grid-column: 1/-1;
+      margin: 0
+    }
+
+    .field::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: -30px;
+      top: 1px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 3.5px solid var(--sun);
+      background: var(--card)
+    }
+
+    #slotTo .field::before {
+      background: var(--sun);
+      border-radius: 50% 50% 50% 4px;
+      transform: rotate(-45deg)
+    }
+
+    :root[dir=rtl] #slotTo .field::before {
+      transform: rotate(45deg);
+      border-radius: 50% 50% 4px 50%
+    }
+
+    @media (min-width:480px) {
+      .field {
+        grid-template-columns: minmax(0, .85fr) minmax(0, 1.6fr)
+      }
+    }
+
+    input,
+    select,
+    button,
+    summary {
+      font: inherit
+    }
+
+    input[type=text],
+    input[type=time],
+    input[type=date],
+    input[type=number],
+    select {
+      width: 100%;
+      background: var(--card2);
+      color: var(--txt);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      outline: none;
+      min-width: 0;
+      font-size: 1rem;
+      transition: border-color .2s, box-shadow .2s
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--sun);
+      box-shadow: 0 0 0 4px rgba(255, 182, 39, .17)
+    }
+
+    select {
+      -webkit-appearance: none;
+      appearance: none;
+      padding-inline-end: 36px;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.5l6 6 6-6' fill='none' stroke='%239aa7c4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: left 14px center
+    }
+
+    :root[dir=ltr] select {
+      background-position: right 14px center
+    }
+
+    .inwrap {
+      display: flex;
+      gap: 6px;
+      min-width: 0
+    }
+
+    input:disabled {
+      opacity: .55;
+      cursor: not-allowed
+    }
+
+    .ib {
+      flex: 0 0 auto;
+      width: 46px;
+      background: var(--card2);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 1rem;
+      color: var(--txt);
+      transition: border-color .2s, transform .15s
+    }
+
+    .ib:hover {
+      border-color: var(--sun)
+    }
+
+    .ib:active {
+      transform: scale(.94)
+    }
+
+    .sug {
+      position: absolute;
+      z-index: 30;
+      inset-inline: 0;
+      top: 100%;
+      margin-top: 6px;
+      background: var(--card);
+      border: 1px solid var(--line2);
+      border-radius: 16px;
+      overflow: hidden;
+      max-height: 300px;
+      overflow-y: auto;
+      box-shadow: 0 24px 48px -12px rgba(0, 0, 0, .45)
+    }
+
+    .srow {
+      padding: 11px 14px;
+      font-size: .92rem;
+      cursor: pointer;
+      border-bottom: 1px solid var(--line);
+      line-height: 1.5;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center
+    }
+
+    .srow:last-child {
+      border: 0
+    }
+
+    .srow:hover,
+    .srow.act {
+      background: var(--card2)
+    }
+
+    .sname {
+      font-weight: 600
+    }
+
+    .ssub {
+      color: var(--mut);
+      font-size: .8rem;
+      margin-top: 1px
+    }
+
+    .srow.static {
+      cursor: default;
+      color: var(--mut)
+    }
+
+    .srow.static:hover {
+      background: transparent
+    }
+
+    .xbtn {
+      background: none;
+      border: 0;
+      color: var(--mut);
+      cursor: pointer;
+      padding: 2px 6px
+    }
+
+    .saverow {
+      display: flex;
+      gap: 6px;
+      padding: 8px
+    }
+
+    .saverow input {
+      padding: 9px 11px
+    }
+
+    .saverow button {
+      background: var(--sun);
+      color: #2a1700;
+      border: 0;
+      border-radius: 11px;
+      padding: 0 16px;
+      cursor: pointer;
+      font-weight: 700
+    }
+
+    .tools {
+      display: flex;
+      gap: 8px;
+      margin: 0 0 8px;
+      height: 36px;
+      align-items: center
+    }
+
+    .ghost {
+      background: transparent;
+      border: 1.5px solid var(--line);
+      color: var(--mut);
+      border-radius: 999px;
+      padding: 7px 14px;
+      cursor: pointer;
+      font-size: .84rem;
+      font-weight: 500;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color .2s, color .2s
+    }
+
+    .ghost:hover {
+      color: var(--txt);
+      border-color: var(--line2)
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      margin: 14px 0
+    }
+
+    .row>* {
+      flex: 1;
+      min-width: 0
+    }
+
+    .vsel {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden
+    }
+
+    .vgrid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px
+    }
+
+    .vchip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 11px 4px 10px;
+      border-radius: 18px;
+      border: 1.5px solid var(--line);
+      background: var(--card2);
+      color: var(--mut);
+      cursor: pointer;
+      transition: border-color .2s, background .2s, color .2s, transform .15s
+    }
+
+    .vchip:hover {
+      border-color: var(--line2)
+    }
+
+    .vchip:active {
+      transform: scale(.97)
+    }
+
+    .vchip svg {
+      width: 42px;
+      height: 28px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round
+    }
+
+    .vchip svg circle {
+      fill: var(--card2)
+    }
+
+    .vchip b {
+      font-weight: 600;
+      font-size: .86rem;
+      color: var(--txt)
+    }
+
+    .vchip small {
+      font-size: .7rem;
+      color: var(--mut)
+    }
+
+    .vchip[aria-checked=true] {
+      border-color: var(--sun);
+      color: var(--sun);
+      background: rgba(255, 182, 39, .12)
+    }
+
+    .go {
+      width: 100%;
+      margin-top: 16px;
+      border: 0;
+      border-radius: 18px;
+      padding: 16px;
+      font-weight: 700;
+      font-size: 1.08rem;
+      cursor: pointer;
+      color: #2a1700;
+      background: linear-gradient(135deg, #ffd04a 0%, #ffa91f 60%, #ff8a1f 100%);
+      box-shadow: 0 14px 28px -12px rgba(255, 150, 20, .65), inset 0 1px 0 rgba(255, 255, 255, .55);
+      transition: transform .15s, box-shadow .2s
+    }
+
+    .go:hover {
+      box-shadow: 0 18px 32px -12px rgba(255, 150, 20, .8), inset 0 1px 0 rgba(255, 255, 255, .55)
+    }
+
+    .go:active {
+      transform: scale(.985)
+    }
+
+    .go:disabled {
+      opacity: .8;
+      cursor: wait
+    }
+
+    .go:disabled::before {
+      content: "";
+      display: inline-block;
+      width: 15px;
+      height: 15px;
+      border: 2.5px solid #2a1700;
+      border-top-color: transparent;
+      border-radius: 50%;
+      margin-inline-end: 9px;
+      vertical-align: -2px;
+      animation: spin .7s linear infinite
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    .msg {
+      color: var(--bad);
+      font-size: .9rem;
+      margin-top: 12px
+    }
+
+    .msg:empty {
+      display: none
+    }
+
+    .msg:not(:empty) {
+      background: rgba(255, 120, 120, .11);
+      border: 1px solid rgba(255, 120, 120, .35);
+      padding: 10px 14px;
+      border-radius: 14px;
+      line-height: 1.7
+    }
+
+    /* ---------- الإجابة ---------- */
+    .big {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      text-align: start;
+      padding: 20px;
+      position: relative;
+      overflow: hidden
+    }
+
+    .big::before {
+      content: "";
+      position: absolute;
+      inset-inline-end: -50px;
+      top: -70px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(62, 166, 255, .26), transparent 68%);
+      pointer-events: none
+    }
+
+    .big.ok::before {
+      background: radial-gradient(circle, rgba(61, 220, 151, .26), transparent 68%)
+    }
+
+    .bigic {
+      flex: none;
+      width: 66px;
+      height: 66px;
+      border-radius: 22px;
+      display: grid;
+      place-items: center;
+      color: #06233f;
+      background: linear-gradient(160deg, #86ccff, #3e95ee);
+      box-shadow: 0 14px 26px -10px rgba(62, 149, 238, .8), inset 0 1px 0 rgba(255, 255, 255, .5)
+    }
+
+    .big.ok .bigic {
+      background: linear-gradient(160deg, #7cf0bb, #22b878);
+      box-shadow: 0 14px 26px -10px rgba(34, 184, 120, .8), inset 0 1px 0 rgba(255, 255, 255, .5);
+      color: #033a22
+    }
+
+    .bigic svg {
+      width: 34px;
+      height: 34px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round
+    }
+
+    .bigtx {
+      flex: 1;
+      min-width: 200px;
+      position: relative
+    }
+
+    .big .ans {
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1.4
+    }
+
+    .big.ok .ans {
+      color: var(--ok)
+    }
+
+    .big .why {
+      color: var(--mut);
+      line-height: 1.9;
+      font-size: .92rem;
+      margin-top: 6px
+    }
+
+    .cmp {
+      flex: 1 1 100%;
+      display: grid;
+      gap: 10px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--line2);
+      position: relative
+    }
+
+    .cmp>div {
+      display: grid;
+      grid-template-columns: 78px 1fr 52px;
+      gap: 10px;
+      align-items: center;
+      font-size: .8rem;
+      color: var(--mut)
+    }
+
+    .cmp .tr {
+      height: 9px;
+      border-radius: 99px;
+      background: var(--card2);
+      overflow: hidden
+    }
+
+    .cmp .tr i {
+      display: block;
+      height: 100%;
+      border-radius: inherit
+    }
+
+    .cmp b {
+      color: var(--txt);
+      font-weight: 600;
+      text-align: end
+    }
+
+    /* ---------- العربية والكراسي ---------- */
+    .vehwrap {
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+      padding: 16px 24px 10px
+    }
+
+    .veh {
+      --rx: 64px;
+      --ry: 80px;
+      --tail: 18px;
+      position: relative;
+      direction: ltr;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+      padding: 18px 14px 16px;
+      border: 2.5px solid var(--veh-edge);
+      background: linear-gradient(180deg, var(--veh-a), var(--veh-b));
+      border-radius: var(--rx) var(--rx) var(--tail) var(--tail) / var(--ry) var(--ry) var(--tail) var(--tail);
+      box-shadow: 0 18px 32px -14px rgba(0, 0, 0, .5), inset 0 0 0 5px rgba(255, 255, 255, .03)
+    }
+
+    .veh::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 0;
+      background-image: var(--gr, none), var(--gl, none), var(--gf, none), var(--gb, none);
+      transition: opacity .4s
+    }
+
+    .veh.v-microbus {
+      --rx: 62px;
+      --ry: 78px
+    }
+
+    .veh.v-minivan {
+      --rx: 64px;
+      --ry: 84px
+    }
+
+    .veh.v-bus {
+      --rx: 44px;
+      --ry: 54px;
+      --tail: 14px
+    }
+
+    .veh.v-car {
+      --rx: 80px;
+      --ry: 104px;
+      --tail: 50px
+    }
+
+    .vwind {
+      position: relative;
+      z-index: 1;
+      width: 80%;
+      height: 36px;
+      margin-bottom: 8px;
+      border-radius: 50% 50% 12px 12px / 100% 100% 12px 12px;
+      border: 2px solid var(--veh-edge);
+      background: linear-gradient(180deg, rgba(140, 205, 255, .62), rgba(140, 205, 255, .1));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .7rem;
+      color: var(--txt);
+      opacity: .9
+    }
+
+    .v-bus .vwind {
+      width: 90%
+    }
+
+    .vlight {
+      position: absolute;
+      top: 15px;
+      width: 15px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ffe27a;
+      box-shadow: 0 0 10px rgba(255, 226, 122, .95)
+    }
+
+    .vlight.l {
+      left: 15%
+    }
+
+    .vlight.r {
+      right: 15%
+    }
+
+    .vtail {
+      position: absolute;
+      bottom: 5px;
+      width: 15px;
+      height: 5px;
+      border-radius: 3px;
+      background: #ff5d5d;
+      box-shadow: 0 0 8px rgba(255, 93, 93, .7)
+    }
+
+    .vtail.l {
+      left: 14%
+    }
+
+    .vtail.r {
+      right: 14%
+    }
+
+    .vmir {
+      position: absolute;
+      top: 66px;
+      width: 12px;
+      height: 17px;
+      border-radius: 5px;
+      background: var(--veh-edge)
+    }
+
+    .vmir.l {
+      left: -15px
+    }
+
+    .vmir.r {
+      right: -15px
+    }
+
+    .vwheel {
+      position: absolute;
+      width: 9px;
+      height: 38px;
+      border-radius: 5px;
+      background: #252b3a;
+      border: 1px solid #000
+    }
+
+    .vwheel.l {
+      left: -10px
+    }
+
+    .vwheel.r {
+      right: -10px
+    }
+
+    .vwheel.f {
+      top: 15%
+    }
+
+    .vwheel.b {
+      bottom: 9%
+    }
+
+    .v-train .vwheel,
+    .v-train .vmir,
+    .v-tram .vwheel,
+    .v-tram .vmir,
+    .v-train .vlight,
+    .v-train .vtail {
+      display: none
+    }
+
+    /* قطر: عربة مستطيلة، شبابيك طويلة على الجنبين، أبواب، وصلة (مفصلة) في الطرفين */
+    .veh.v-train {
+      --rx: 18px;
+      --ry: 18px;
+      --tail: 18px;
+      padding: 22px 22px 24px;
+      border-width: 3px;
+      background: linear-gradient(90deg, rgba(62, 166, 255, .16) 0 7px, transparent 7px calc(100% - 7px), rgba(62, 166, 255, .16) calc(100% - 7px)), linear-gradient(180deg, var(--veh-a), var(--veh-b))
+    }
+
+    .v-train::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 0;
+      background: repeating-linear-gradient(180deg, rgba(140, 205, 255, .6) 0 26px, transparent 26px 38px) left 3px top 60px/5px calc(100% - 120px) no-repeat,
+        repeating-linear-gradient(180deg, rgba(140, 205, 255, .6) 0 26px, transparent 26px 38px) right 3px top 60px/5px calc(100% - 120px) no-repeat
+    }
+
+    .v-train .vwind,
+    .vgang {
+      width: 64%;
+      height: 20px;
+      margin-bottom: 10px;
+      border-radius: 5px;
+      border: 2px solid var(--veh-edge);
+      font-size: .66rem;
+      background: repeating-linear-gradient(90deg, var(--veh-edge) 0 2px, transparent 2px 7px), var(--card2)
+    }
+
+    .v-train .vwind {
+      color: var(--txt)
+    }
+
+    .vgang {
+      position: absolute;
+      bottom: 3px;
+      left: 50%;
+      margin: 0 0 0 -32%;
+      z-index: 1
+    }
+
+    /* ترام: مقدمة ومؤخرة مدورة، زجاج كبير، أبواب واسعة ومحول كهربا فوق السقف */
+    .veh.v-tram {
+      --rx: 58px;
+      --ry: 62px;
+      --tail: 58px;
+      padding: 22px 16px 24px;
+      border-width: 3px;
+      background: linear-gradient(90deg, rgba(255, 182, 39, .2) 0 8px, transparent 8px calc(100% - 8px), rgba(255, 182, 39, .2) calc(100% - 8px)), linear-gradient(180deg, var(--veh-a), var(--veh-b))
+    }
+
+    .v-tram::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 0;
+      background: repeating-linear-gradient(180deg, rgba(140, 205, 255, .6) 0 20px, transparent 20px 30px) left 3px top 88px/5px calc(100% - 176px) no-repeat,
+        repeating-linear-gradient(180deg, rgba(140, 205, 255, .6) 0 20px, transparent 20px 30px) right 3px top 88px/5px calc(100% - 176px) no-repeat
+    }
+
+    .v-tram .vwind {
+      width: 88%;
+      height: 48px;
+      border-radius: 55% 55% 10px 10px / 100% 100% 10px 10px;
+      margin-bottom: 6px
+    }
+
+    .v-tram .vlight {
+      top: 9px
+    }
+
+    .v-tram .vtail {
+      bottom: 9px
+    }
+
+    .vdoor {
+      position: absolute;
+      width: 8px;
+      height: 38px;
+      border-radius: 3px;
+      background: var(--sun);
+      border: 1px solid rgba(0, 0, 0, .35);
+      z-index: 1
+    }
+
+    .vdoor.l {
+      left: -5px
+    }
+
+    .vdoor.r {
+      right: -5px
+    }
+
+    .vdoor.a {
+      top: 13%
+    }
+
+    .vdoor.b {
+      bottom: 13%
+    }
+
+    .vdoor.c {
+      top: 47%
+    }
+
+    .v-tram .vdoor {
+      background: var(--left);
+      height: 46px
+    }
+
+    .vpanto {
+      position: absolute;
+      z-index: 2;
+      top: 50%;
+      left: 50%;
+      width: 12px;
+      height: 46px;
+      margin: -23px 0 0 5px;
+      opacity: .9;
+      background: linear-gradient(135deg, transparent 46%, var(--veh-edge) 46% 54%, transparent 54%), linear-gradient(45deg, transparent 46%, var(--veh-edge) 46% 54%, transparent 54%);
+      border-top: 3px solid var(--txt);
+      border-bottom: 3px solid var(--txt);
+      border-radius: 2px;
+      pointer-events: none
+    }
+
+    .vrow {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      gap: 6px;
+      align-items: center
+    }
+
+    .vrow.bay {
+      margin-bottom: 12px
+    }
+
+    .vnum {
+      width: 16px;
+      font-size: .7rem;
+      color: var(--mut);
+      text-align: center;
+      flex: none
+    }
+
+    .seat {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 13px 13px 8px 8px;
+      border: 0;
+      cursor: pointer;
+      font-size: .95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1b1200;
+      padding: 0;
+      flex: none;
+      transition: transform .18s, box-shadow .2s;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, .38), 0 4px 8px -2px rgba(0, 0, 0, .35)
+    }
+
+    .seat:hover {
+      transform: translateY(-2px)
+    }
+
+    .seat.f-f {
+      border-bottom: 7px solid rgba(0, 0, 0, .3)
+    }
+
+    .seat.f-b {
+      border-top: 7px solid rgba(0, 0, 0, .3)
+    }
+
+    .c-blue {
+      background: linear-gradient(160deg, #86ccff, #3e95ee)
+    }
+
+    .c-yellow {
+      background: linear-gradient(160deg, #ffdf75, #f4a50f)
+    }
+
+    .c-red {
+      background: linear-gradient(160deg, #ff9272, #e8443b)
+    }
+
+    .seat.star {
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, .38), 0 0 0 3px var(--card), 0 0 0 5px var(--ok)
+    }
+
+    .seat.sel {
+      outline: 3px solid var(--txt);
+      outline-offset: 2px;
+      transform: translateY(-2px) scale(1.06)
+    }
+
+    .seat.drv {
+      background: transparent;
+      border: 1.5px dashed var(--veh-edge);
+      border-radius: 50%;
+      color: var(--mut);
+      font-size: .58rem;
+      cursor: default;
+      box-shadow: none
+    }
+
+    .seat.drv:hover {
+      transform: none
+    }
+
+    .aisle {
+      width: 18px;
+      flex: none
+    }
+
+    .gapc {
+      width: 42px;
+      flex: none
+    }
+
+    .veh.enter .seat:not(.drv) {
+      animation: seatIn .5s cubic-bezier(.2, .8, .2, 1) both;
+      animation-delay: calc(var(--r, 0)*55ms + 120ms)
+    }
+
+    @keyframes seatIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(.8)
+      }
+    }
+
+    .slegend {
+      display: grid;
+      gap: 9px;
+      margin-top: 14px;
+      font-size: .88rem;
+      line-height: 1.6
+    }
+
+    .sw {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      margin-inline-end: 9px;
+      vertical-align: -4px
+    }
+
+    .seatinfo {
+      margin-top: 12px;
+      font-size: .9rem;
+      line-height: 1.85;
+      min-height: 1.8em;
+      color: var(--mut);
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--card2)
+    }
+
+    .seatinfo.on {
+      color: var(--txt);
+      box-shadow: inset 0 0 0 1.5px var(--sun)
+    }
+
+    /* ---------- باقي الكروت ---------- */
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px
+    }
+
+    #btnWa {
+      color: var(--ok);
+      border-color: rgba(61, 220, 151, .4)
+    }
+
+    .info .line {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      font-size: .88rem;
+      line-height: 1.8;
+      color: var(--mut);
+      padding: 7px 0;
+      border-top: 1px solid var(--line)
+    }
+
+    .info .line:first-child {
+      border-top: 0
+    }
+
+    .info .li {
+      flex: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--card2);
+      display: grid;
+      place-items: center;
+      font-size: .9rem;
+      margin-top: 1px
+    }
+
+    .info .warn {
+      color: var(--txt);
+      background: rgba(255, 182, 39, .12);
+      border-radius: 14px;
+      padding: 9px 12px;
+      border: 0;
+      margin-top: 6px
+    }
+
+    .info .warn .li {
+      background: rgba(255, 182, 39, .25)
+    }
+
+    .strip {
+      display: flex;
+      height: 18px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--night)
+    }
+
+    .strip i {
+      display: block;
+      height: 100%
+    }
+
+    .p-right {
+      background-image: repeating-linear-gradient(45deg, rgba(0, 0, 0, .3) 0 3px, transparent 3px 8px)
+    }
+
+    .p-left {
+      background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, .3) 0 3px, transparent 3px 8px)
+    }
+
+    .p-front,
+    .p-back {
+      background-image: radial-gradient(rgba(0, 0, 0, .35) 1.2px, transparent 1.5px);
+      background-size: 6px 6px
+    }
+
+    .times {
+      display: flex;
+      justify-content: space-between;
+      color: var(--mut);
+      font-size: .8rem;
+      margin-top: 8px;
+      gap: 8px
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 14px;
+      margin-top: 14px;
+      font-size: .8rem;
+      color: var(--mut);
+      line-height: 1.5
+    }
+
+    @media (max-width:420px) {
+      .legend {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .dot {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-inline-end: 6px;
+      vertical-align: -1px
+    }
+
+    .rhead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px
+    }
+
+    .rhead h3 {
+      margin: 0
+    }
+
+    #recentList {
+      display: grid;
+      gap: 8px
+    }
+
+    #recentList button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      text-align: start;
+      background: var(--card2);
+      border: 1.5px solid var(--line);
+      color: var(--txt);
+      border-radius: 16px;
+      padding: 11px 14px;
+      cursor: pointer;
+      font-size: .9rem;
+      line-height: 1.5;
+      transition: border-color .2s
+    }
+
+    #recentList button:hover {
+      border-color: var(--sun)
+    }
+
+    #recentList .rv {
+      flex: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--card);
+      display: grid;
+      place-items: center;
+      font-size: 1.05rem
+    }
+
+    #recentList .rt {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 8px;
+      align-items: center
+    }
+
+    #recentList .rt b {
+      font-weight: 600
+    }
+
+    #recentList .rt i {
+      font-style: normal;
+      color: var(--sun)
+    }
+
+    .note {
+      color: var(--mut);
+      font-size: .78rem;
+      line-height: 1.9;
+      padding: 4px 6px
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="hero ph-day" id="hero">
+    <div class="sky s-dawn"></div>
+    <div class="sky s-day"></div>
+    <div class="sky s-dusk"></div>
+    <div class="sky s-night"></div>
+    <div class="stars"></div>
+    <div class="hin">
+      <div class="top">
+        <h1>
+          <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="20" cy="20" r="9" fill="#ffb627" />
+            <g stroke="#ffb627" stroke-width="3" stroke-linecap="round">
+              <path d="M20 3v5M20 32v5M3 20h5M32 20h5M8 8l3.5 3.5M28.5 28.5L32 32M8 32l3.5-3.5M28.5 11.5L32 8" />
+            </g>
+          </svg>
+          <span data-i="title"></span>
+        </h1>
+        <div class="tb">
+          <button class="sq" id="btnTheme" type="button" data-tip="themeTip">🌗</button>
+          <button class="sq" id="btnLang" type="button" data-tip="langTip">EN</button>
+        </div>
+      </div>
+      <p class="sub" data-i="sub"></p>
+      <div class="stage" aria-hidden="true">
+        <svg class="arc" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <path d="M8 74 Q50 -46 92 74" />
+        </svg>
+        <div class="orb" id="orb"></div>
+      </div>
     </div>
-    <div id="slotTo"></div>
-    <div class="row">
-      <div><label for="time" data-i="time"></label><input type="time" id="time" required></div>
-      <div><label for="date" data-i="date"></label><input type="date" id="date" required></div>
-    </div>
-    <div class="row">
-      <div><label for="vehicle" data-i="vehicle"></label>
-        <select id="vehicle">
+    <svg class="horizon" viewBox="0 0 600 46" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 46V30C90 8 200 4 300 16S510 38 600 14V46Z" />
+    </svg>
+  </header>
+
+  <div class="wrap">
+    <div class="banner" id="banner" hidden></div>
+    <noscript>
+      <div class="banner">JavaScript required.</div>
+    </noscript>
+
+    <form id="form" class="card" autocomplete="off" novalidate>
+      <div class="route">
+        <div id="slotFrom"></div>
+        <div class="tools">
+          <button type="button" class="ghost" id="swap">⇅ <span data-i="swap"></span></button>
+        </div>
+        <div id="slotTo"></div>
+      </div>
+      <div class="row">
+        <div><label for="time" data-i="time"></label><input type="time" id="time" required></div>
+        <div><label for="date" data-i="date"></label><input type="date" id="date" required></div>
+      </div>
+      <div>
+        <span class="lbl" id="vlabel" data-i="vehicle"></span>
+        <div class="vgrid" id="vgrid" role="radiogroup" aria-labelledby="vlabel"></div>
+        <select id="vehicle" class="vsel" tabindex="-1" aria-hidden="true">
           <option value="microbus" data-i="v_microbus"></option>
           <option value="minivan" data-i="v_minivan"></option>
           <option value="bus" data-i="v_bus"></option>
           <option value="car" data-i="v_car"></option>
           <option value="train" data-i="v_train"></option>
           <option value="tram" data-i="v_tram"></option>
-        </select></div>
-    </div>
-    <button class="go" id="go" type="submit" data-i="calc"></button>
-    <div class="msg" id="msg" role="alert"></div>
-  </form>
-
-  <div id="result" hidden>
-    <div class="card big" id="big" role="status" aria-live="polite"></div>
-
-    <div class="card" id="seatCard">
-      <h3 data-i="seatTitle"></h3>
-      <div class="vehwrap"><div class="veh" id="seatMap"></div></div>
-      <div class="slegend" id="seatLegend"></div>
-      <div class="seatinfo" id="seatInfo"></div>
-    </div>
-
-    <div class="card">
-      <div class="actions">
-        <button type="button" class="ghost" id="btnShare" hidden>📤 <span data-i="shareBtn"></span></button>
-        <a class="ghost" id="btnWa" target="_blank" rel="noopener">💬 <span data-i="waBtn"></span></a>
-        <button type="button" class="ghost" id="btnCopy">🔗 <span data-i="copyBtn"></span></button>
+        </select>
       </div>
-      <div class="info" id="info"></div>
+      <button class="go" id="go" type="submit" data-i="calc"></button>
+      <div class="msg" id="msg" role="alert"></div>
+    </form>
+
+    <div id="result" hidden>
+      <div class="card big" id="big" role="status" aria-live="polite"></div>
+
+      <div class="card" id="seatCard">
+        <h3 data-i="seatTitle"></h3>
+        <div class="vehwrap">
+          <div class="veh" id="seatMap"></div>
+        </div>
+        <div class="slegend" id="seatLegend"></div>
+        <div class="seatinfo" id="seatInfo"></div>
+      </div>
+
+      <div class="card">
+        <div class="actions">
+          <button type="button" class="ghost" id="btnShare" hidden>📤 <span data-i="shareBtn"></span></button>
+          <a class="ghost" id="btnWa" target="_blank" rel="noopener">💬 <span data-i="waBtn"></span></a>
+          <button type="button" class="ghost" id="btnCopy">🔗 <span data-i="copyBtn"></span></button>
+        </div>
+        <div class="info" id="info"></div>
+      </div>
+
+      <div class="card">
+        <h3 data-i="tlTitle"></h3>
+        <div class="strip" id="strip"></div>
+        <div class="times"><span id="t0"></span><span id="t1"></span></div>
+        <div class="legend" id="legend"></div>
+      </div>
     </div>
 
-    <div class="card">
-      <h3 data-i="tlTitle"></h3>
-      <div class="strip" id="strip"></div>
-      <div class="times"><span id="t0"></span><span id="t1"></span></div>
-      <div class="legend" id="legend"></div>
+    <div class="card recent" id="recentCard" hidden>
+      <div class="rhead">
+        <h3 data-i="recentTitle"></h3>
+        <button type="button" class="ghost" id="recentClear" data-i="recentClear"></button>
+      </div>
+      <div id="recentList"></div>
     </div>
+
+    <p class="note" id="note"></p>
   </div>
 
-  <div class="card recent" id="recentCard" hidden>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <h3 style="margin:0" data-i="recentTitle"></h3>
-      <button type="button" class="ghost" id="recentClear" data-i="recentClear"></button>
-    </div>
-    <div id="recentList"></div>
-  </div>
+  <script>
+    // ==LOGIC-START==
+    const RAD = Math.PI / 180, DAY_MS = 864e5, J1970 = 2440588, J2000 = 2451545, OBL = RAD * 23.4397;
 
-  <p class="note" id="note"></p>
-</div>
-
-<script>
-// ==LOGIC-START==
-const RAD = Math.PI / 180, DAY_MS = 864e5, J1970 = 2440588, J2000 = 2451545, OBL = RAD * 23.4397;
-
-// مكان الشمس: az من الشمال باتجاه عقارب الساعة، alt بالدرجات
-function sunPos(date, lat, lng) {
-  const d = date.valueOf() / DAY_MS - 0.5 + J1970 - J2000;
-  const M = RAD * (357.5291 + 0.98560028 * d);
-  const C = RAD * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M));
-  const L = M + C + RAD * 102.9372 + Math.PI;
-  const dec = Math.asin(Math.sin(OBL) * Math.sin(L));
-  const ra = Math.atan2(Math.sin(L) * Math.cos(OBL), Math.cos(L));
-  const H = RAD * (280.16 + 360.9856235 * d) - RAD * -lng - ra;
-  const phi = RAD * lat;
-  const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi));
-  const alt = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H));
-  return { az: ((az / RAD + 180) % 360 + 360) % 360, alt: alt / RAD };
-}
-function haversine(a, b, c, d) {
-  const R = 6371000, p1 = a * RAD, p2 = c * RAD, dp = (c - a) * RAD, dl = (d - b) * RAD;
-  const x = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(x));
-}
-function bearing(a, b, c, d) {
-  const p1 = a * RAD, p2 = c * RAD, dl = (d - b) * RAD;
-  const y = Math.sin(dl) * Math.cos(p2);
-  const x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
-  return ((Math.atan2(y, x) / RAD) + 360) % 360;
-}
-function pathLength(coords) {
-  let d = 0;
-  for (let i = 1; i < coords.length; i++) d += haversine(coords[i - 1][1], coords[i - 1][0], coords[i][1], coords[i][0]);
-  return d;
-}
-// نزود نقط على خط مستقيم (للقطر والترام) كل step متر
-function densify(pts, step) {
-  const out = [pts[0]];
-  for (let i = 1; i < pts.length; i++) {
-    const a = pts[i - 1], b = pts[i];
-    const d = haversine(a[1], a[0], b[1], b[0]);
-    const n = Math.max(1, Math.ceil(d / step));
-    for (let k = 1; k <= n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]);
-  }
-  return out;
-}
-// شدة الأشعة المباشرة (W/m²) بنموذج Meinel وكتلة هوائية Kasten-Young
-function airMass(alt) { return 1 / (Math.sin(alt * RAD) + 0.50572 * Math.pow(alt + 6.07995, -1.6364)); }
-function dni(alt) { return alt <= 0 ? 0 : 1353 * Math.pow(0.7, Math.pow(airMass(alt), 0.678)); }
-// الشمس جاية منين بالنسبة لاتجاه الحركة (للشريط الزمني)
-function classify(alt, az, head) {
-  if (alt < 2) return { cls: 'night' };
-  const rel = (az - head) * RAD, sr = Math.sin(rel);
-  if (alt >= 70) return { cls: 'high' };
-  if (Math.abs(sr) < 0.34) return { cls: Math.cos(rel) > 0 ? 'front' : 'back' };
-  return { cls: sr > 0 ? 'right' : 'left' };
-}
-// coords: [[lng,lat],...]
-function prepare(coords) {
-  const cum = [0];
-  for (let i = 1; i < coords.length; i++)
-    cum.push(cum[i - 1] + haversine(coords[i - 1][1], coords[i - 1][0], coords[i][1], coords[i][0]));
-  const total = cum[cum.length - 1] || 1;
-  const chunks = [];
-  let s = 0;
-  for (let i = 1; i < coords.length; i++) {
-    if (cum[i] - cum[s] >= 60 || i === coords.length - 1) {
-      if (cum[i] - cum[s] > 0) {
-        const a = coords[s], b = coords[i];
-        chunks.push({
-          a, b, i0: s, i1: i, mid: [(a[1] + b[1]) / 2, (a[0] + b[0]) / 2],
-          head: bearing(a[1], a[0], b[1], b[0]), f0: cum[s] / total, f1: cum[i] / total
-        });
+    // مكان الشمس: az من الشمال باتجاه عقارب الساعة، alt بالدرجات
+    function sunPos(date, lat, lng) {
+      const d = date.valueOf() / DAY_MS - 0.5 + J1970 - J2000;
+      const M = RAD * (357.5291 + 0.98560028 * d);
+      const C = RAD * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M));
+      const L = M + C + RAD * 102.9372 + Math.PI;
+      const dec = Math.asin(Math.sin(OBL) * Math.sin(L));
+      const ra = Math.atan2(Math.sin(L) * Math.cos(OBL), Math.cos(L));
+      const H = RAD * (280.16 + 360.9856235 * d) - RAD * -lng - ra;
+      const phi = RAD * lat;
+      const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi));
+      const alt = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H));
+      return { az: ((az / RAD + 180) % 360 + 360) % 360, alt: alt / RAD };
+    }
+    function haversine(a, b, c, d) {
+      const R = 6371000, p1 = a * RAD, p2 = c * RAD, dp = (c - a) * RAD, dl = (d - b) * RAD;
+      const x = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(x));
+    }
+    function bearing(a, b, c, d) {
+      const p1 = a * RAD, p2 = c * RAD, dl = (d - b) * RAD;
+      const y = Math.sin(dl) * Math.cos(p2);
+      const x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+      return ((Math.atan2(y, x) / RAD) + 360) % 360;
+    }
+    function pathLength(coords) {
+      let d = 0;
+      for (let i = 1; i < coords.length; i++) d += haversine(coords[i - 1][1], coords[i - 1][0], coords[i][1], coords[i][0]);
+      return d;
+    }
+    // نزود نقط على خط مستقيم (للقطر والترام) كل step متر
+    function densify(pts, step) {
+      const out = [pts[0]];
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], b = pts[i];
+        const d = haversine(a[1], a[0], b[1], b[0]);
+        const n = Math.max(1, Math.ceil(d / step));
+        for (let k = 1; k <= n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]);
       }
-      s = i;
+      return out;
     }
-  }
-  return { chunks, total, coords };
-}
-function evaluate(prep, startMs, durMs) {
-  const sum = { right: 0, left: 0, front: 0, back: 0, night: 0, high: 0 };
-  let tot = 0;
-  const out = [];
-  for (const ch of prep.chunks) {
-    const t0 = startMs + ch.f0 * durMs, t1 = startMs + ch.f1 * durMs, dt = t1 - t0, tm = (t0 + t1) / 2;
-    const sp = sunPos(new Date(tm), ch.mid[0], ch.mid[1]);
-    const c = classify(sp.alt, sp.az, ch.head);
-    tot += dt; sum[c.cls] += dt;
-    out.push({ a: ch.a, b: ch.b, cls: c.cls, t0, t1 });
-  }
-  return { chunks: out, sum, total: tot || durMs };
-}
-
-// ===== شكل المركبات والكراسي =====
-// المقاسات بالمتر: fw للأمام، rt لليمين، up لفوق. حروف الصف: S كرسي، P كرسي الراكب جنب السواق، D السواق، _ ممر، . فاضي
-const VEHICLES = {
-  microbus: { L: 4.4, W: 1.7, H: 1.75, fw0: 3.2, pitch: 0.85, zs: [0.5, 0.85, 1.15], obs: 1.08,
-    side: { z0: 0.85, z1: 1.5, f0: 0.3, f1: 4.1 }, front: { z0: 0.7, z1: 1.7, hw: 0.75, slope: 0.5 }, rear: { z0: 0.9, z1: 1.5, hw: 0.5 },
-    layout: ['D..', 'SSS', 'SSS', 'SSS', 'SSS'] },
-  minivan: { L: 3.6, W: 1.5, H: 1.4, fw0: 2.2, pitch: 0.75, zs: [0.45, 0.8, 1.1], obs: 0.95,
-    side: { z0: 0.7, z1: 1.25, f0: 0.2, f1: 3.3 }, front: { z0: 0.6, z1: 1.35, hw: 0.6, slope: 0.6 }, rear: { z0: 0.7, z1: 1.2, hw: 0.45 },
-    layout: ['D.', 'SS', 'SS', 'SS'] },
-  bus: { L: 11, W: 2.5, H: 2.3, fw0: 8.4, pitch: 0.85, zs: [0.5, 0.9, 1.25], obs: 1.1,
-    side: { z0: 0.9, z1: 1.9, f0: 0.4, f1: 10.2 }, front: { z0: 0.6, z1: 2.2, hw: 1.1, slope: 0.4 }, rear: { z0: 1.0, z1: 1.8, hw: 0.9 },
-    layout: ['D....'].concat(Array(10).fill('SS_SS')) },
-  car: { L: 2.7, W: 1.45, H: 1.15, fw0: 1.55, pitch: 1.0, zs: [0.4, 0.7, 0.95], obs: 0.85,
-    side: { z0: 0.6, z1: 1.05, f0: 0.15, f1: 2.5 }, front: { z0: 0.5, z1: 1.1, hw: 0.55, slope: 1.0 }, rear: { z0: 0.65, z1: 1.05, hw: 0.45 },
-    layout: ['D.P', 'SSS'] },
-  train: { L: 16, W: 2.8, H: 2.2, fw0: 12.4, bay: { pitch: 1.9, gap: 0.8 }, zs: [0.5, 0.9, 1.25], obs: 1.1,
-    side: { z0: 0.9, z1: 1.9, f0: 1.2, f1: 14.8 }, front: null, rear: null,
-    layout: Array(10).fill('SS_SS') },
-  tram: { L: 15, W: 2.5, H: 2.3, fw0: 11.4, bay: { pitch: 1.9, gap: 0.8 }, zs: [0.5, 0.9, 1.25], obs: 1.1,
-    side: { z0: 0.85, z1: 2.0, f0: 1.0, f1: 14.0 }, front: null, rear: null,
-    layout: Array(10).fill('SS_SS') }
-};
-const SEAT_CACHE = {};
-function posKey(str, ch, si, cnt) {
-  if (ch === 'P') return 'pos_fp';
-  if (str.indexOf('_') >= 0) return ['pos_lw', 'pos_la', 'pos_ra', 'pos_rw'][si];
-  if (cnt === 3) return ['pos_left', 'pos_mid', 'pos_right'][si];
-  return si === 0 ? 'pos_left' : 'pos_right';
-}
-// الكرسي كصندوق (ضهره + اللي قاعد عليه) بيعمل ضل. bf0/bf1 = ضهر الكرسي بس (للكرسي نفسه)
-function seatBox(g, id, fw, rt, face) {
-  const back = face === 'f' ? [fw - 0.27, fw - 0.15] : [fw + 0.15, fw + 0.27], full = face === 'f' ? [fw - 0.27, fw + 0.05] : [fw - 0.05, fw + 0.27];
-  return { id, f0: full[0], f1: full[1], bf0: back[0], bf1: back[1], r0: rt - 0.23, r1: rt + 0.23, z1: g.obs };
-}
-function vehicleSeats(key) {
-  if (SEAT_CACHE[key]) return SEAT_CACHE[key];
-  const g = VEHICLES[key], seats = [], rows = [], obs = [];
-  let seatRow = -1;
-  g.layout.forEach((str, li) => {
-    const hasSeat = /[SP]/.test(str);
-    if (hasSeat) seatRow++;
-    const n = str.length, cnt = (str.match(/[SP]/g) || []).length, cells = [];
-    let si = 0;
-    for (let c = 0; c < n; c++) {
-      const ch = str[c], rt = ((c + 0.5) / n - 0.5) * (g.W - 0.3);
-      if (ch === 'S' || ch === 'P') {
-        let fw, face = 'f';
-        if (g.bay) { const bay = Math.floor(seatRow / 2), w = seatRow % 2; fw = g.fw0 - bay * g.bay.pitch - w * g.bay.gap; face = w === 0 ? 'b' : 'f'; }
-        else fw = g.fw0 - seatRow * g.pitch;
-        const id = seats.length;
-        seats.push({ id, row: seatRow, fw, rt, face, pos: posKey(str, ch, si, cnt) });
-        obs.push(seatBox(g, id, fw, rt, face));
-        cells.push({ t: 'seat', id }); si++;
-      } else {
-        if (ch === 'D') obs.push(seatBox(g, -1, hasSeat ? g.fw0 : g.fw0 + g.pitch, rt, 'f'));
-        cells.push({ t: ch === 'D' ? 'driver' : ch === '_' ? 'aisle' : 'gap' });
+    // شدة الأشعة المباشرة (W/m²) بنموذج Meinel وكتلة هوائية Kasten-Young
+    function airMass(alt) { return 1 / (Math.sin(alt * RAD) + 0.50572 * Math.pow(alt + 6.07995, -1.6364)); }
+    function dni(alt) { return alt <= 0 ? 0 : 1353 * Math.pow(0.7, Math.pow(airMass(alt), 0.678)); }
+    // الشمس جاية منين بالنسبة لاتجاه الحركة (للشريط الزمني)
+    function classify(alt, az, head) {
+      if (alt < 2) return { cls: 'night' };
+      const rel = (az - head) * RAD, sr = Math.sin(rel);
+      if (alt >= 70) return { cls: 'high' };
+      if (Math.abs(sr) < 0.34) return { cls: Math.cos(rel) > 0 ? 'front' : 'back' };
+      return { cls: sr > 0 ? 'right' : 'left' };
+    }
+    // coords: [[lng,lat],...]
+    function prepare(coords) {
+      const cum = [0];
+      for (let i = 1; i < coords.length; i++)
+        cum.push(cum[i - 1] + haversine(coords[i - 1][1], coords[i - 1][0], coords[i][1], coords[i][0]));
+      const total = cum[cum.length - 1] || 1;
+      const chunks = [];
+      let s = 0;
+      for (let i = 1; i < coords.length; i++) {
+        if (cum[i] - cum[s] >= 60 || i === coords.length - 1) {
+          if (cum[i] - cum[s] > 0) {
+            const a = coords[s], b = coords[i];
+            chunks.push({
+              a, b, i0: s, i1: i, mid: [(a[1] + b[1]) / 2, (a[0] + b[0]) / 2],
+              head: bearing(a[1], a[0], b[1], b[0]), f0: cum[s] / total, f1: cum[i] / total
+            });
+          }
+          s = i;
+        }
       }
+      return { chunks, total, coords };
     }
-    rows.push({ hasSeat, seatRow: hasSeat ? seatRow : null, cells, bayBreak: !!(g.bay && hasSeat && seatRow % 2 === 1) });
-  });
-  return (SEAT_CACHE[key] = { g, seats, rows, obs, nRows: seatRow + 1 });
-}
-function hitBox(fw, rt, z, dF, dR, dU, f0, f1, r0, r1, z1, tMax) {
-  let tn = 0, tf = tMax;
-  const P = [fw, rt, z], D = [dF, dR, dU], LO = [f0, r0, 0], HI = [f1, r1, z1];
-  for (let k = 0; k < 3; k++) {
-    if (Math.abs(D[k]) < 1e-9) { if (P[k] < LO[k] || P[k] > HI[k]) return false; }
-    else {
-      let t1 = (LO[k] - P[k]) / D[k], t2 = (HI[k] - P[k]) / D[k];
-      if (t1 > t2) { const x = t1; t1 = t2; t2 = x; }
-      if (t1 > tn) tn = t1;
-      if (t2 < tf) tf = t2;
-      if (tn >= tf) return false;
-    }
-  }
-  return true;
-}
-// الشعاع طالع من الكرسي ناحية الشمس: لو خرج من زجاج يبقى مشمس، ولو خبط في السقف أو الحيطة أو ضهر كرسي يبقى ضل
-function rayLit(V, seat, rt, z, dF, dR, dU) {
-  const g = V.g, fw = seat.fw;
-  let t = Infinity, face = '';
-  if (dU > 1e-9) { const tt = (g.H - z) / dU; if (tt < t) { t = tt; face = 'roof'; } }
-  if (dF > 1e-9) { const tt = (g.L - fw) / dF; if (tt < t) { t = tt; face = 'front'; } }
-  else if (dF < -1e-9) { const tt = (0 - fw) / dF; if (tt < t) { t = tt; face = 'rear'; } }
-  if (dR > 1e-9) { const tt = (g.W / 2 - rt) / dR; if (tt < t) { t = tt; face = 'side'; } }
-  else if (dR < -1e-9) { const tt = (-g.W / 2 - rt) / dR; if (tt < t) { t = tt; face = 'side'; } }
-  if (!isFinite(t) || t < 0) return 0;
-  for (const o of V.obs) {
-    const own = o.id === seat.id;
-    if (hitBox(fw, rt, z, dF, dR, dU, own ? o.bf0 : o.f0, own ? o.bf1 : o.f1, o.r0, o.r1, o.z1, t)) return 0;
-  }
-  const hf = fw + t * dF, hr = rt + t * dR, hz = z + t * dU;
-  if (face === 'side') return hz >= g.side.z0 && hz <= g.side.z1 && hf >= g.side.f0 && hf <= g.side.f1 ? 1 : 0;
-  if (face === 'front') return g.front && hz >= g.front.z0 && hz <= g.front.z1 && Math.abs(hr) <= g.front.hw ? 1 : 0;
-  if (face === 'rear') return g.rear && hz >= g.rear.z0 && hz <= g.rear.z1 && Math.abs(hr) <= g.rear.hw ? 1 : 0;
-  return g.front && hf >= g.L - g.front.slope && Math.abs(hr) <= g.front.hw ? 1 : 0; // السقف: الجزء المايل من الزجاج الأمامي بس
-}
-const LIT_CACHE = new Map();
-const ZW = [0.25, 0.45, 0.3]; // وزن الرجلين والجسم والراس
-// نسبة الشمس المباشرة على كل كرسي (0 لـ 1) لزاوية شمس معينة بالنسبة لاتجاه العربية
-function litTable(key, relDeg, alt) {
-  const rq = (Math.round(relDeg / 2) * 2) % 360, aq = Math.min(90, Math.max(2, Math.round(alt / 2) * 2)), ck = key + '|' + rq + '|' + aq;
-  let t = LIT_CACHE.get(ck);
-  if (t) return t;
-  const V = vehicleSeats(key), g = V.g, ca = Math.cos(aq * RAD);
-  const dF = ca * Math.cos(rq * RAD), dR = ca * Math.sin(rq * RAD), dU = Math.sin(aq * RAD);
-  t = new Float32Array(V.seats.length);
-  V.seats.forEach((s, i) => {
-    let hit = 0;
-    g.zs.forEach((z, k) => { let h = 0; for (const o of [-0.15, 0, 0.15]) h += rayLit(V, s, s.rt + o, z, dF, dR, dU); hit += ZW[k] * h / 3; });
-    t[i] = hit;
-  });
-  LIT_CACHE.set(ck, t);
-  return t;
-}
-function sunStrength(alt) { return Math.min(1, dni(alt) / 800); }
-// الشمس اللي هتاخدها كل كرسي طول المشوار (بالمللي ثانية المكافئة لشمس كاملة)
-function seatExposure(prep, startMs, durMs, vehKey) {
-  const n = vehicleSeats(vehKey).seats.length, eq = new Float64Array(n);
-  let tot = 0;
-  for (const ch of prep.chunks) {
-    const t0 = startMs + ch.f0 * durMs, t1 = startMs + ch.f1 * durMs, dt = t1 - t0, tm = (t0 + t1) / 2;
-    tot += dt;
-    const sp = sunPos(new Date(tm), ch.mid[0], ch.mid[1]);
-    if (sp.alt < 2) continue;
-    const w = sunStrength(sp.alt) * dt;
-    const lit = litTable(vehKey, ((sp.az - ch.head) % 360 + 360) % 360, sp.alt);
-    for (let i = 0; i < n; i++) eq[i] += lit[i] * w;
-  }
-  return { eq, total: tot || durMs };
-}
-const BLUE_MAX = 0.07, RED_MIN = 0.35, SIG = 0.06;
-function seatClass(eqMs, totalMs) {
-  const e = eqMs / totalMs;
-  if (e < BLUE_MAX || eqMs < 60000) return 'blue';
-  return e >= RED_MIN ? 'red' : 'yellow';
-}
-function minSeat(eq) {
-  let bi = 0;
-  for (let i = 1; i < eq.length; i++) if (eq[i] < eq[bi] - 1e-6) bi = i;
-  return { idx: bi, v: eq[bi] };
-}
-function summarizeSeats(vehKey, ex) {
-  const V = vehicleSeats(vehKey), tot = ex.total;
-  const seats = V.seats.map((s, i) => Object.assign({}, s, { eq: ex.eq[i], e: ex.eq[i] / tot, cls: seatClass(ex.eq[i], tot) }));
-  let bestSeat = seats[0], maxE = 0, worst = seats[0];
-  seats.forEach(s => { if (s.e < bestSeat.e - 1e-9) bestSeat = s; if (s.e > worst.e) worst = s; maxE = Math.max(maxE, s.e); });
-  const avg = f => { const l = seats.filter(f); return l.length ? l.reduce((a, s) => a + s.e, 0) / l.length : 0; };
-  const mid = (V.nRows - 1) / 2;
-  const fb = avg(s => s.row < mid) - avg(s => s.row > mid);   // موجب = قدام أسوأ
-  const lr = avg(s => s.rt > 0.05) - avg(s => s.rt < -0.05);  // موجب = اليمين أسوأ
-  const group = seats.filter(s => s.e <= bestSeat.e + 0.02);
-  // لو كذا كرسي بنفس الجودة نختار اللي يوافق النصيحة (ورا لو الشمس من قدام، وهكذا)
-  const pref = s => (fb > SIG ? s.row : fb < -SIG ? -s.row : 0) / Math.max(1, V.nRows) + (lr > SIG ? -s.rt : lr < -SIG ? s.rt : 0) * 0.1;
-  bestSeat = group.reduce((a, b) => pref(b) > pref(a) + 1e-9 ? b : a, group[0]);
-  const best = group.map(s => s.id), bestBlue = bestSeat.cls === 'blue';
-  const allBlue = seats.every(s => s.cls === 'blue');
-  let ins = null, insP = null;
-  if (!allBlue) {
-    const rs = Math.abs(fb) >= SIG, ss = Math.abs(lr) >= SIG;
-    if (rs && !ss) ins = fb > 0 ? 'ins_back' : 'ins_front';
-    else if (ss && !rs) ins = lr > 0 ? 'ins_left' : 'ins_right';
-    else if (rs && ss) { ins = 'ins_both'; insP = { fb: fb > 0 ? 'word_back' : 'word_front', lr: lr > 0 ? 'word_left' : 'word_right' }; }
-    else ins = 'ins_even';
-  }
-  return { seats, best, bestSeat, bestBlue, worst, maxE, allBlue, ins, insP, total: tot };
-}
-function sunTimes(dayMs, lat, lng) {
-  const d0 = new Date(dayMs); d0.setHours(0, 0, 0, 0);
-  const t0 = d0.getTime(), TH = -0.833;
-  let prev = sunPos(d0, lat, lng).alt, rise = null, set = null;
-  for (let m = 1; m <= 1440; m++) {
-    const t = t0 + m * 60000, a = sunPos(new Date(t), lat, lng).alt;
-    if (prev < TH && a >= TH && rise === null) rise = t;
-    if (prev >= TH && a < TH) set = t;
-    prev = a;
-  }
-  return { rise, set };
-}
-function parseOpenMeteo(j) {
-  const h = j && j.hourly;
-  if (!h || !h.time) return null;
-  const off = (j.utc_offset_seconds || 0) * 1000;
-  const times = h.time.map(s => {
-    const m = /^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/.exec(s);
-    return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) - off;
-  });
-  return { times, cloud: h.cloud_cover || [], uv: h.uv_index || [], temp: h.temperature_2m || [] };
-}
-function interp(w, arr, ms) {
-  const t = w.times;
-  if (!t.length || !arr.length) return null;
-  if (ms <= t[0]) return arr[0];
-  if (ms >= t[t.length - 1]) return arr[arr.length - 1];
-  let i = 0;
-  while (i < t.length - 1 && t[i + 1] < ms) i++;
-  const f = (ms - t[i]) / (t[i + 1] - t[i]), a = arr[i], b = arr[i + 1];
-  if (a == null || b == null) return a == null ? b : a;
-  return a + (b - a) * f;
-}
-// متوسط الغيم (%) طول المشوار. للعرض كرسالة بس، ومش داخل في أي حساب.
-function cloudAverage(w, startMs, endMs) {
-  let sum = 0, n = 0;
-  for (let t = startMs; t <= endMs + 1; t += 600000) {
-    const c = interp(w, w.cloud, t);
-    if (c != null) { sum += Math.min(100, Math.max(0, c)); n++; }
-  }
-  return n ? sum / n : null;
-}
-function b64e(s) {
-  const bytes = new TextEncoder().encode(s); let bin = '';
-  bytes.forEach(b => bin += String.fromCharCode(b));
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-function b64d(s) {
-  s = s.replace(/-/g, '+').replace(/_/g, '/');
-  while (s.length % 4) s += '=';
-  const bin = atob(s);
-  return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
-}
-// ==LOGIC-END==
-
-// ============ الترجمة ============
-const I18N = {
-  ar: {
-    title: 'اقعد فين؟',
-    sub: "اكتب رايح منين لفين وميعاد المشوار ونوع المواصلة، وأنا أرسملك الكراسي وألوّنها حسب الشمس عشان تعرف تقعد فين.",
-    from: 'أنا فين؟', to: 'رايح فين؟',
-    phFrom: 'مثال: محطة مصر، الإسكندرية', phTo: 'مثال: سموحة، الإسكندرية',
-    swap: 'اقلب الاتجاه', noRes: "مفيش نتايج في {gov}. جرب كلمات تانية.",
-    time: 'ساعة البداية', date: 'اليوم', vehicle: 'بتركب إيه؟',
-    v_microbus: "ميكروباص (12 كرسي)", v_bus: "أتوبيس (40 كرسي)", v_car: "عربية ملاكي (4 كراسي)", v_train: "قطر – عربية واحدة 40 كرسي (خط تقريبي)", v_tram: "ترام – عربية واحدة 40 كرسي (خط تقريبي)",
-    calc: 'احسب', calculating: 'بحسب...',
-    locTip: 'موقعي الحالي', favTip: 'الأماكن المحفوظة',
-    themeTip: 'الشكل (تلقائي / فاتح / داكن)', langTip: 'اللغة',
-    myLocation: 'موقعي الحالي',
-    favEmpty: 'مفيش أماكن محفوظة لسه. اختار مكان وبعدين اضغط ⭐ واحفظه.',
-    favName: 'اسم المكان (البيت، الشغل...)', favSave: 'احفظ',
-    favNoPoint: "اختار المكان من القايمة الأول عشان تحفظه.",
-    errNoPlace: 'اكتب المكان الأول', errNotFound: 'مالقيتش المكان: {q}', errRoute: 'ماقدرتش ألاقي طريق بين المكانين',
-    errService: 'خدمة الطرق مش شغالة دلوقتي، جرب كمان شوية', errNet: 'في مشكلة في الاتصال، اتأكد من النت وجرب تاني',
-    errClose: 'المكانين قريبين من بعض جدًا', errLoc: 'ماقدرتش أحدد موقعك، اسمح بالإذن أو اكتب المكان',
-    errGeo: 'المتصفح مش بيدعم تحديد الموقع', errTime: 'اكتب ساعة البداية واليوم',
-    offline: 'مفيش نت دلوقتي: الأماكن والطرق المحفوظة بس هي اللي هتشتغل.',
-    fromCache: 'الطريق ده محفوظ من قبل، فاتحسب من غير نت.',
-    sitAny: "اقعد في أي كرسي",
-    why_far: "الشمس مش هتدخل على الكراسي أغلب الوقت (فوق راسك أو في اتجاه مش هيضايقك).",
-    why_night: 'الشمس تحت الأفق أغلب المشوار.',
-    min: 'د', durText: 'المشوار حوالي {n} دقيقة',
-    tlTitle: "اتجاه الشمس على مدار المشوار",
-    legRight: 'على اليمين', legLeft: 'على الشمال', legFB: 'قدام أو ورا', legNight: 'ليل أو فوق راسك',
-    bestTitle: 'أحسن ميعاد تتحرك فيه', chartCap: "الشمس اللي هتاخدها على أحسن كرسي حسب ميعاد التحرك (بالدقايق)",
-    bestBetter: "لو اتحركت الساعة {t} هتقل الشمس على أحسن كرسي من {a} لـ {b} دقيقة.",
-    bestOk: 'ميعادك كويس، مفيش ميعاد قريب أحسن منه بفرق ملحوظ.',
-    bestNone: "في أي ميعاد قريب هتلاقي كرسي مفيهوش شمس تقريبًا، فمفيش داعي تغيّر ميعادك.",
-    bestApply: 'اتحرك الساعة {t}', bestTip: "{t}: أحسن كرسي هياخد شمس ≈ {a} دقيقة ({seat})",
-    wLine: 'الطقس وقت التحرك: غيم {c}% · حرارة {t}° · UV {u} ({l})',
-    wFail: 'ماقدرتش أجيب الطقس، فالحساب على سما صافية.',
-    uv_low: 'منخفض', uv_mod: 'متوسط', uv_high: 'عالي', uv_vhigh: 'عالي جدًا', uv_ext: 'شديد',
-    cloudNote: "فيه غيوم وقت المشوار (حوالي {c}%). الغيوم مش محسوبة في النتيجة، والألوان معروضة كأن السما صافية.",
-    sunLine: 'شروق {r} · غروب {s}',
-    warnCross: 'المشوار هيعدي على الغروب ({s})، وبعده مفيش شمس.',
-    warnGolden: 'المشوار قريب من الغروب ({s})، والشمس الواطية بتبقى قوية على الشباك.',
-    warnRise: 'المشوار بيبدأ مع الشروق، والشمس الواطية في الأول بتبقى قوية.',
-    mapTitle: 'شكل الطريق',
-    shareBtn: 'مشاركة', waBtn: 'واتساب', copyBtn: 'نسخ الرابط', copied: 'اتنسخ ✓',  shareAny: "أي كرسي",
-    shareText: '{ans} في مشوار {from} ← {to} الساعة {time}.',
-    retTitle: 'الرجوع', retTime: 'ميعاد الرجوع', retGo: 'احسب الرجوع',
-    recentTitle: 'آخر مشاويرك', recentClear: 'مسح',
-    note: "الحساب بيعتمد على مكان الشمس واتجاه الطريق وشدتها، وعلى شكل تقريبي للعربية (مقاسات الشبابيك والكراسي). مابيحسبش ضل العمارات والأشجار ولا الستاير. الطريق المتحسب ممكن يختلف عن طريق المواصلة الفعلي، ومدة المشوار تقديرية (وقت الطريق الفاضي × معامل زحمة ووقفات).",
-    noteLine: 'القطر والترام محسوبين على خط مستقيم بين المكانين وسرعة تقريبية، فالدقة معاهم أقل.',
-    v_minivan: "ميكروباص صغير (6 كراسي)",
-    sitAt: "اقعد في {seat}",
-    orSimilar: " (أو أي كرسي عليه ⭐)",
-    seatTitle: "الكراسي حسب الشمس",
-    seatFront: "قدّام",
-    seatDriver: "السواق",
-    leg_blue: "أزرق: مفيش شمس تقريبًا، دي أحسن كراسي",
-    leg_yellow: "أصفر: شمس متوسطة، هتحس بيها شوية",
-    leg_red: "أحمر: شمس كتير، أكتر كراسي هتضايقك",
-    seatTip: "اضغط على أي كرسي وأقولك الشمس عليه قد إيه.",
-    rowN: "الصف {n}",
-    seatLbl: "{row} · {pos}",
-    pos_left: "شمال",
-    pos_mid: "النص",
-    pos_right: "يمين",
-    pos_lw: "شمال جنب الشباك",
-    pos_la: "شمال جنب الممر",
-    pos_ra: "يمين جنب الممر",
-    pos_rw: "يمين جنب الشباك",
-    pos_fp: "جنب السواق",
-    st_blue: "مفيش شمس تقريبًا",
-    st_yellow: "شمس متوسطة",
-    st_red: "شمس كتير",
-    seatInfo: "{seat}: {state}. شمس حوالي {a} دقيقة من {b} ({p}% من المشوار).",
-    whyBest: "أحسن كرسي هياخد شمس حوالي {a} دقيقة، وأسوأ كرسي حوالي {b} دقيقة من {t}.",
-    ins_back: "الشمس غالبًا هتبقى من قدام، فاقعد ورا. اليمين والشمال مش هيفرقوا كتير.",
-    ins_front: "الشمس غالبًا هتبقى من ورا، فاقعد قدام. اليمين والشمال مش هيفرقوا كتير.",
-    ins_left: "الشمس غالبًا هتبقى على اليمين، فاقعد ناحية الشمال. الصف مش هيفرق كتير.",
-    ins_right: "الشمس غالبًا هتبقى على الشمال، فاقعد ناحية اليمين. الصف مش هيفرق كتير.",
-    ins_both: "الأحسن تقعد {fb} وناحية {lr}.",
-    ins_even: "مفيش فرق كبير بين الكراسي، فاقعد على أي كرسي مش أحمر.",
-    word_back: "ورا",
-    word_front: "قدام",
-    word_left: "الشمال",
-    word_right: "اليمين",
-    shareSeat: "اقعد في {seat}",
-    orBlue: " (أو أي كرسي أزرق)",
-    seatStarNote: "⭐ معناها أقل كراسي شمس.",
-    govPick: "اختار المحافظة",
-    phNoGov: "اختار المحافظة الأول",
-    phIn: "اكتب اسم المكان جوه {gov}",
-    errNoGov: "اختار المحافظة الأول (فوق خانة المكان)",
-  },
-  en: {
-    title: 'Where to sit?',
-    sub: "Enter your trip, start time and vehicle, and I'll draw the seats and color them by sun so you know where to sit.",
-    from: 'From', to: 'To',
-    phFrom: 'e.g. Misr Station, Alexandria', phTo: 'e.g. Smouha, Alexandria',
-    swap: 'Swap', noRes: "No results in {gov}. Try different words.",
-    time: 'Start time', date: 'Date', vehicle: 'Vehicle',
-    v_microbus: "Microbus (12 seats)", v_bus: "Bus (40 seats)", v_car: "Car (4 seats)", v_train: "Train – one car, 40 seats (straight-line estimate)", v_tram: "Tram – one car, 40 seats (straight-line estimate)",
-    calc: 'Calculate', calculating: 'Calculating...',
-    locTip: 'My location', favTip: 'Saved places',
-    themeTip: 'Theme (auto / light / dark)', langTip: 'Language',
-    myLocation: 'My location',
-    favEmpty: 'No saved places yet. Pick a place, then tap ⭐ to save it.',
-    favName: 'Name (Home, Work...)', favSave: 'Save',
-    favNoPoint: "Pick a place from the list first, then save it.",
-    errNoPlace: 'Enter a place first', errNotFound: "Couldn't find: {q}", errRoute: "Couldn't find a route between the places",
-    errService: 'The routing service is down right now, try again shortly', errNet: 'Connection problem. Check your internet and retry.',
-    errClose: 'The two places are too close together', errLoc: "Couldn't get your location. Allow permission or type the place.",
-    errGeo: "This browser doesn't support geolocation", errTime: 'Enter a start time and date',
-    offline: "You're offline: only saved places and routes will work.",
-    fromCache: 'Used a previously saved route, so this worked offline.',
-    sitAny: "Any seat is fine",
-    why_far: "The sun mostly won't reach the seats (overhead or at an angle that doesn't bother you).",
-    why_night: 'The sun is below the horizon for most of the trip.',
-    min: 'min', durText: 'Trip takes about {n} min',
-    tlTitle: "Sun direction along the trip",
-    legRight: 'On the right', legLeft: 'On the left', legFB: 'Ahead or behind', legNight: 'Night or overhead',
-    bestTitle: 'Best time to leave', chartCap: "Sun on the best seat, by departure time (minutes)",
-    bestBetter: "Leaving at {t} cuts the sun on the best seat from {a} to {b} min.",
-    bestOk: 'Your time is good; nothing nearby is noticeably better.',
-    bestNone: "At any nearby time there is a seat with almost no sun, so no need to change your time.",
-    bestApply: 'Leave at {t}', bestTip: "{t}: the best seat gets ≈ {a} min of sun ({seat})",
-    wLine: 'Weather at departure: {c}% clouds · {t}° · UV {u} ({l})',
-    wFail: "Couldn't get the weather, so this assumes a clear sky.",
-    uv_low: 'low', uv_mod: 'moderate', uv_high: 'high', uv_vhigh: 'very high', uv_ext: 'extreme',
-    cloudNote: "There are clouds during the trip (about {c}%). Clouds are not counted in the result; the colors assume a clear sky.",
-    sunLine: 'Sunrise {r} · Sunset {s}',
-    warnCross: 'The trip crosses sunset ({s}); after that there is no sun.',
-    warnGolden: 'The trip is close to sunset ({s}); the low sun is strong through the windows.',
-    warnRise: 'The trip starts around sunrise; the low sun is strong at first.',
-    mapTitle: 'Route',
-    shareBtn: 'Share', waBtn: 'WhatsApp', copyBtn: 'Copy link', copied: 'Copied ✓',  shareAny: "Any seat",
-    shareText: '{ans} on the trip {from} → {to} at {time}.',
-    retTitle: 'Return trip', retTime: 'Return time', retGo: 'Calculate return',
-    recentTitle: 'Recent trips', recentClear: 'Clear',
-    note: "The estimate uses the sun's position, road direction, sun strength and an approximate vehicle shape (window and seat sizes). It ignores shade from buildings and trees, and curtains. The computed route may differ from the vehicle's actual route, and the trip time is an estimate (free-flow road time × a traffic and stops factor).",
-    noteLine: 'Trains and trams are computed on a straight line between the two places at an approximate speed, so they are less accurate.',
-    v_minivan: "Mini van (6 seats)",
-    sitAt: "Sit in {seat}",
-    orSimilar: " (or any seat with ⭐)",
-    seatTitle: "Seats by sun",
-    seatFront: "Front",
-    seatDriver: "Driver",
-    leg_blue: "Blue: almost no sun, the best seats",
-    leg_yellow: "Yellow: medium sun, you will feel it a bit",
-    leg_red: "Red: lots of sun, the worst seats",
-    seatTip: "Tap any seat to see how much sun it gets.",
-    rowN: "Row {n}",
-    seatLbl: "{row} · {pos}",
-    pos_left: "left",
-    pos_mid: "middle",
-    pos_right: "right",
-    pos_lw: "left window",
-    pos_la: "left aisle",
-    pos_ra: "right aisle",
-    pos_rw: "right window",
-    pos_fp: "next to driver",
-    st_blue: "almost no sun",
-    st_yellow: "medium sun",
-    st_red: "lots of sun",
-    seatInfo: "{seat}: {state}. About {a} min of sun out of {b} ({p}% of the trip).",
-    whyBest: "The best seat gets about {a} min of sun and the worst about {b} min, out of {t}.",
-    ins_back: "The sun will mostly be ahead, so sit toward the back. Left or right won't matter much.",
-    ins_front: "The sun will mostly be behind, so sit toward the front. Left or right won't matter much.",
-    ins_left: "The sun will mostly be on the right, so sit on the left. The row won't matter much.",
-    ins_right: "The sun will mostly be on the left, so sit on the right. The row won't matter much.",
-    ins_both: "Best: sit toward the {fb}, on the {lr}.",
-    ins_even: "There's no big difference between seats, so pick any seat that is not red.",
-    word_back: "back",
-    word_front: "front",
-    word_left: "left",
-    word_right: "right",
-    shareSeat: "Sit in {seat}",
-    orBlue: " (or any blue seat)",
-    seatStarNote: "⭐ marks the seats with the least sun.",
-    govPick: "Choose governorate",
-    phNoGov: "Choose a governorate first",
-    phIn: "Type a place in {gov}",
-    errNoGov: "Choose a governorate first (above the place box)",
-  }
-};
-
-// ============ أدوات عامة ============
-const $ = id => document.getElementById(id);
-const LS = {
-  get(k, d) { try { const v = localStorage.getItem('sun.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('sun.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } }
-};
-let LANG = LS.get('lang', 'ar');
-let THEME = LS.get('theme', 'auto');
-const T = (k, p) => {
-  let s = (I18N[LANG] && I18N[LANG][k] != null) ? I18N[LANG][k] : (I18N.ar[k] != null ? I18N.ar[k] : k);
-  if (p) for (const x in p) s = s.split('{' + x + '}').join(p[x]);
-  return s;
-};
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-const pad = n => String(n).padStart(2, '0');
-const nf = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
-const fmtT = ms => new Date(ms).toLocaleTimeString(LANG === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US', { hour: 'numeric', minute: '2-digit' });
-const mins = ms => Math.round(ms / 60000);
-const hhmm = ms => { const d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
-const ymd = ms => { const d = new Date(ms); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
-const shortName = n => n.split(/[,،]/).slice(0, 3).map(s => s.trim()).join(LANG === 'ar' ? '، ' : ', ');
-const err = (key, params) => { const e = new Error(key); e.key = key; e.params = params; return e; };
-
-const LINE_MODES = ['train', 'tram'];
-const CLOUD_MSG_MIN = 30; // أقل متوسط غيم (%) تظهر عنده رسالة الغيوم
-// وقت OSRM هو وقت عربية ملاكي على طريق فاضي. بنضربه في معامل زحمة ووقفات حسب نوع المواصلة (تقديري، عدّله على حسب مشاويرك الحقيقية).
-const TRAFFIC = { car: 1.2, minivan: 1.35, microbus: 1.4, bus: 1.55 };
-const TRAFFIC_DEFAULT = 1.4;
-// القطر والترام محسوبين على خط مستقيم بين المكانين، فبنزود المسافة لأن السكة الحقيقية أطول من الخط المستقيم
-const SPEEDS = { train: 70, tram: 18 };
-const LINE_DETOUR = 1.15;
-
-function applyTexts(root) {
-  root.querySelectorAll('[data-i]').forEach(e => { e.textContent = T(e.dataset.i); });
-  root.querySelectorAll('[data-ph]').forEach(e => { e.placeholder = T(e.dataset.ph); });
-  root.querySelectorAll('[data-tip]').forEach(e => { e.title = T(e.dataset.tip); e.setAttribute('aria-label', T(e.dataset.tip)); });
-}
-function applyTheme() {
-  if (THEME === 'auto') document.documentElement.removeAttribute('data-theme');
-  else document.documentElement.setAttribute('data-theme', THEME);
-  $('btnTheme').textContent = THEME === 'auto' ? '🌗' : THEME === 'light' ? '☀️' : '🌙';
-}
-
-// ============ الاتصال بالخدمات (عن طريق الـWorker لو موجود) ============
-let USE_PROXY = false;
-const proxyReady = (async () => {
-  try {
-    const r = await fetch('/api/health', { cache: 'no-store' });
-    if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) return;
-    USE_PROXY = !!(await r.json()).ok;
-  } catch (e) { /* مفيش Worker: هنكلم الخدمات مباشرة */ }
-})();
-// ============ المحافظات ============
-// bb = [غرب, جنوب, شرق, شمال] تقريبي، c = مركز [lat, lng]، al = كتابات بديلة للمطابقة مع اسم المحافظة اللي بترجعه الخدمة
-const GOVS = [
-  { id: "cairo", ar: "القاهرة", en: "Cairo", bb: [31.1, 29.76, 31.68, 30.2], c: [30.04, 31.24], al: ["القاهرة", "cairo", "al qahirah", "el qahira"] },
-  { id: "giza", ar: "الجيزة", en: "Giza", bb: [28.7, 28.0, 31.45, 30.3], c: [30.01, 31.21], al: ["الجيزة", "giza", "gizah", "al jizah", "el giza"] },
-  { id: "alex", ar: "الإسكندرية", en: "Alexandria", bb: [29.45, 30.85, 30.2, 31.35], c: [31.2, 29.92], al: ["الاسكندرية", "alexandria", "al iskandariyah", "el iskandariya"] },
-  { id: "qalyubia", ar: "القليوبية", en: "Qalyubia", bb: [31.0, 30.05, 31.6, 30.55], c: [30.47, 31.18], al: ["القليوبية", "qalyubia", "qalyubiyya", "al qalyubiyah", "kalyoubia", "qaliubiya"] },
-  { id: "sharqia", ar: "الشرقية", en: "Sharqia", bb: [31.2, 30.0, 32.35, 31.15], c: [30.58, 31.5], al: ["الشرقية", "sharqia", "sharkia", "sharqiyya", "ash sharqiyah", "al sharqia"] },
-  { id: "dakahlia", ar: "الدقهلية", en: "Dakahlia", bb: [30.85, 30.75, 32.05, 31.6], c: [31.04, 31.38], al: ["الدقهلية", "dakahlia", "dakahliyya", "daqahlia", "ad daqahliyah"] },
-  { id: "gharbia", ar: "الغربية", en: "Gharbia", bb: [30.5, 30.6, 31.35, 31.1], c: [30.79, 31.0], al: ["الغربية", "gharbia", "gharbiyya", "al gharbiyah"] },
-  { id: "monufia", ar: "المنوفية", en: "Monufia", bb: [30.5, 30.1, 31.2, 30.9], c: [30.55, 31.01], al: ["المنوفية", "monufia", "menofia", "minufiyya", "al minufiyah"] },
-  { id: "beheira", ar: "البحيرة", en: "Beheira", bb: [29.3, 30.15, 31.05, 31.55], c: [31.03, 30.47], al: ["البحيرة", "beheira", "behera", "buhayra", "al buhayrah"] },
-  { id: "kafr", ar: "كفر الشيخ", en: "Kafr El Sheikh", bb: [30.2, 30.9, 31.3, 31.65], c: [31.11, 30.94], al: ["كفر الشيخ", "kafr el sheikh", "kafr ash shaykh", "kafr al sheikh", "kafr el-sheikh"] },
-  { id: "damietta", ar: "دمياط", en: "Damietta", bb: [31.35, 31.15, 31.95, 31.65], c: [31.42, 31.82], al: ["دمياط", "damietta", "dumyat"] },
-  { id: "portsaid", ar: "بورسعيد", en: "Port Said", bb: [32.1, 30.95, 32.6, 31.45], c: [31.26, 32.3], al: ["بورسعيد", "port said", "bur said"] },
-  { id: "ismailia", ar: "الإسماعيلية", en: "Ismailia", bb: [31.8, 29.95, 32.6, 31.0], c: [30.6, 32.27], al: ["الاسماعيلية", "ismailia", "ismailiyya", "al ismailiyah"] },
-  { id: "suez", ar: "السويس", en: "Suez", bb: [32.2, 29.3, 33.0, 30.15], c: [29.97, 32.55], al: ["السويس", "suez", "as suways"] },
-  { id: "nsinai", ar: "شمال سيناء", en: "North Sinai", bb: [32.5, 30.0, 34.4, 31.35], c: [31.13, 33.8], al: ["شمال سيناء", "north sinai", "shamal sina", "shamal sinai"] },
-  { id: "ssinai", ar: "جنوب سيناء", en: "South Sinai", bb: [32.3, 27.7, 34.4, 29.95], c: [27.91, 34.33], al: ["جنوب سيناء", "south sinai", "janub sina", "janub sinai"] },
-  { id: "benisuef", ar: "بني سويف", en: "Beni Suef", bb: [30.5, 28.55, 32.1, 29.5], c: [29.07, 31.1], al: ["بني سويف", "beni suef", "bani suwayf", "beni sweif"] },
-  { id: "faiyum", ar: "الفيوم", en: "Faiyum", bb: [29.2, 28.9, 31.05, 29.75], c: [29.31, 30.84], al: ["الفيوم", "faiyum", "fayoum", "fayum", "al fayyum"] },
-  { id: "minya", ar: "المنيا", en: "Minya", bb: [28.5, 27.55, 31.5, 28.95], c: [28.11, 30.75], al: ["المنيا", "minya", "al minya", "el minya"] },
-  { id: "asyut", ar: "أسيوط", en: "Asyut", bb: [29.0, 26.5, 32.0, 27.75], c: [27.18, 31.18], al: ["اسيوط", "asyut", "assiut", "asyout"] },
-  { id: "sohag", ar: "سوهاج", en: "Sohag", bb: [30.9, 25.9, 32.2, 26.85], c: [26.56, 31.7], al: ["سوهاج", "sohag", "suhaj", "sohaj"] },
-  { id: "qena", ar: "قنا", en: "Qena", bb: [32.2, 25.55, 33.6, 26.55], c: [26.16, 32.72], al: ["قنا", "qena", "qina"] },
-  { id: "luxor", ar: "الأقصر", en: "Luxor", bb: [32.35, 25.15, 33.05, 25.9], c: [25.7, 32.64], al: ["الاقصر", "luxor", "al uqsur"] },
-  { id: "aswan", ar: "أسوان", en: "Aswan", bb: [30.8, 22.0, 34.1, 25.35], c: [24.09, 32.9], al: ["اسوان", "aswan"] },
-  { id: "redsea", ar: "البحر الأحمر", en: "Red Sea", bb: [32.3, 22.0, 36.95, 28.5], c: [27.26, 33.81], al: ["البحر الاحمر", "red sea", "al bahr al ahmar"] },
-  { id: "matrouh", ar: "مطروح", en: "Matrouh", bb: [24.6, 28.8, 29.4, 31.7], c: [31.35, 27.24], al: ["مطروح", "matrouh", "matruh", "marsa matruh"] },
-  { id: "newvalley", ar: "الوادي الجديد", en: "New Valley", bb: [24.6, 21.95, 30.5, 28.6], c: [25.44, 30.55], al: ["الوادي الجديد", "new valley", "al wadi al jadid", "wadi el gedid"] }
-];
-const GOV_BY = {};
-const normG = x => String(x || '').toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
-  .replace(/محافظة/g, ' ').replace(/governorate/g, ' ').replace(/[-_]/g, ' ').replace(/\s+/g, ' ').trim();
-GOVS.forEach(g => { g.aln = g.al.map(normG); GOV_BY[g.id] = g; });
-function govName(id) { const g = GOV_BY[id]; return g ? (LANG === 'ar' ? g.ar : g.en) : ''; }
-function inGov(id, lat, lng) { const g = GOV_BY[id]; return !!g && lng >= g.bb[0] && lng <= g.bb[2] && lat >= g.bb[1] && lat <= g.bb[3]; }
-// المحافظة اللي نقطة تبعها (الأقرب لمركزها بين المحافظات اللي الصندوق بتاعها بيحتويها)
-function guessGov(lat, lng) {
-  let best = '', bd = Infinity;
-  GOVS.forEach(g => { if (inGov(g.id, lat, lng)) { const d = haversine(lat, lng, g.c[0], g.c[1]); if (d < bd) { bd = d; best = g.id; } } });
-  return best;
-}
-// اسم المحافظة اللي رجعته الخدمة بيطابق أنهي محافظة (null لو مش معروف)
-function stateGov(st) {
-  const n = normG(st);
-  if (!n) return null;
-  for (const g of GOVS) for (const a of g.aln) if (a.length >= 3 && (n === a || n.indexOf(a) >= 0)) return g.id;
-  return null;
-}
-let lastNom = 0;
-async function nomWait() { const w = Math.max(0, lastNom + 1100 - Date.now()); lastNom = Date.now() + w; if (w) await sleep(w); }
-
-async function geocode(q, gid) {
-  await proxyReady;
-  const g = GOV_BY[gid];
-  if (!g) return [];
-  const vb = [g.bb[0], g.bb[3], g.bb[2], g.bb[1]].join(',');   // غرب، شمال، شرق، جنوب
-  let url;
-  if (USE_PROXY) url = '/api/geocode?lang=' + LANG + '&vb=' + vb + '&q=' + encodeURIComponent(q);
-  else { await nomWait(); url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&countrycodes=eg&accept-language=' + LANG + '&viewbox=' + vb + '&bounded=1&q=' + encodeURIComponent(q); }
-  const r = await fetch(url);
-  if (!r.ok) throw new Error('net');
-  return (await r.json()).map(x => ({ name: shortName(x.display_name), lat: +x.lat, lng: +x.lon })).filter(p => inGov(gid, p.lat, p.lng));
-}
-const SEP = () => (LANG === 'ar' ? '، ' : ', ');
-// اقتراحات تلقائية جوه محافظة واحدة (Photon على بيانات OpenStreetMap)
-const sugMemo = new Map();
-async function suggest(q, gid, signal) {
-  await proxyReady;
-  const g = GOV_BY[gid];
-  if (!g) return [];
-  const key = LANG + '|' + gid + '|' + q.toLowerCase();
-  if (sugMemo.has(key)) return sugMemo.get(key);
-  const bb = g.bb.join(',');
-  let url;
-  if (USE_PROXY) url = '/api/suggest?lang=' + LANG + '&bbox=' + bb + '&lat=' + g.c[0] + '&lng=' + g.c[1] + '&q=' + encodeURIComponent(q);
-  else url = 'https://photon.komoot.io/api/?limit=15&bbox=' + bb + (LANG === 'en' ? '&lang=en' : '') + '&lat=' + g.c[0] + '&lon=' + g.c[1] + '&q=' + encodeURIComponent(q);
-  const r = await fetch(url, { signal });
-  if (!r.ok) throw new Error('net');
-  const j = await r.json();
-  const out = [], seen = new Set();
-  (j.features || []).forEach(ft => {
-    const pr = ft.properties || {}, c = ft.geometry && ft.geometry.coordinates;
-    if (!c || (pr.countrycode && pr.countrycode !== 'EG')) return;
-    if (!inGov(gid, +c[1], +c[0])) return;                    // لازم جوه حدود المحافظة
-    const sg = stateGov(pr.state);
-    if (sg && sg !== gid) return;                              // لو الخدمة قالت محافظة تانية معروفة نستبعده
-    const main = pr.name || [pr.street, pr.housenumber].filter(Boolean).join(' ');
-    if (!main) return;
-    const sec = [];
-    if (pr.name && pr.street && pr.street !== pr.name) sec.push(pr.street);
-    [pr.district, pr.locality, pr.city, pr.county].forEach(x => { if (x && x !== main && !sec.includes(x)) sec.push(x); });
-    const secF = sec.filter(x => g.aln.indexOf(normG(x)) < 0);   // من غير ما نكرر اسم المحافظة
-    const sub = secF.slice(0, 2).join(SEP()), name = main + (sub ? SEP() + sub : '') + SEP() + govName(gid);
-    const k = name + '|' + (+c[1]).toFixed(3) + (+c[0]).toFixed(3);
-    if (seen.has(k)) return; seen.add(k);
-    out.push({ name, main, sub, lat: +c[1], lng: +c[0] });
-  });
-  const res = out.slice(0, 8);
-  sugMemo.set(key, res);
-  return res;
-}
-const rnd5 = x => Math.round(x * 1e5) / 1e5;
-async function fetchRoadRoute(pts) {
-  await proxyReady;
-  const cs = pts.map(p => rnd5(p.lng) + ',' + rnd5(p.lat)).join(';');
-  const url = USE_PROXY ? '/api/route?c=' + encodeURIComponent(cs)
-    : 'https://router.project-osrm.org/route/v1/driving/' + cs + '?overview=full&geometries=geojson';
-  const r = await fetch(url);
-  if (!r.ok) throw err('errService');
-  const j = await r.json();
-  if (j.code !== 'Ok' || !j.routes || !j.routes.length) throw err('errRoute');
-  return { coords: j.routes[0].geometry.coordinates, durationSec: j.routes[0].duration };
-}
-const weatherCache = new Map();
-async function fetchWeather(lat, lng, startMs, endMs) {
-  const s = ymd(startMs - 12 * 3600e3), e = ymd(endMs + 12 * 3600e3);
-  const key = lat.toFixed(2) + ',' + lng.toFixed(2) + ',' + s + ',' + e;
-  if (weatherCache.has(key)) return weatherCache.get(key);
-  await proxyReady;
-  const url = USE_PROXY
-    ? '/api/weather?lat=' + lat.toFixed(2) + '&lng=' + lng.toFixed(2) + '&start=' + s + '&end=' + e
-    : 'https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(2) + '&longitude=' + lng.toFixed(2) +
-      '&hourly=cloud_cover,uv_index,temperature_2m&timezone=auto&start_date=' + s + '&end_date=' + e;
-  const r = await fetch(url);
-  if (!r.ok) throw new Error('weather');
-  const w = parseOpenMeteo(await r.json());
-  if (!w) throw new Error('weather');
-  weatherCache.set(key, w);
-  return w;
-}
-
-// ============ حقول الأماكن ============
-const fields = { from: null, to: null };
-let fid = 0;
-function makeField(labelKey, key) {
-  const id = 'fld' + (++fid);
-  const el = document.createElement('div');
-  el.className = 'field';
-  el.innerHTML =
-    '<label for="' + id + '" data-i="' + labelKey + '"></label>' +
-    '<select class="gov"></select>' +
-    '<div class="inwrap"><input type="text" id="' + id + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
-    '<button type="button" class="ib" data-act="loc" data-tip="locTip">📍</button>' +
-    '<button type="button" class="ib" data-act="fav" data-tip="favTip">⭐</button>' +
-    '</div><div class="sug" hidden></div>';
-  const input = el.querySelector('input'), sug = el.querySelector('.sug'), govSel = el.querySelector('select');
-  const f = {
-    el, input, sug, govSel, point: null, mode: '', gov: '',
-    setPoint(p, keepGov) {
-      f.point = p; input.value = p ? p.name : ''; sug.hidden = true;
-      if (p && !keepGov && (!f.gov || !inGov(f.gov, p.lat, p.lng))) { const g = guessGov(p.lat, p.lng); if (g) f.setGov(g, true); }
-      f.refresh();
-    },
-    setGov(gid, keep) {
-      f.gov = GOV_BY[gid] ? gid : '';
-      if (!keep) { f.point = null; input.value = ''; sug.hidden = true; }
-      LS.set('gov_' + key, f.gov);
-      f.refresh();
-    },
-    refresh() {
-      govSel.innerHTML = '';
-      const o0 = document.createElement('option'); o0.value = ''; o0.textContent = T('govPick'); govSel.appendChild(o0);
-      GOVS.forEach(g => { const o = document.createElement('option'); o.value = g.id; o.textContent = govName(g.id); govSel.appendChild(o); });
-      govSel.value = f.gov;
-      govSel.setAttribute('aria-label', T('govPick'));
-      input.placeholder = f.gov ? T('phIn', { gov: govName(f.gov) }) : T('phNoGov');
-      input.disabled = !f.gov && !f.point;
-    },
-    text() { return input.value.trim(); }
-  };
-  govSel.addEventListener('change', () => { f.setGov(govSel.value, false); if (f.gov) input.focus(); });
-  let timer, req = 0, ac = null;
-  input.addEventListener('input', () => {
-    f.point = null; clearTimeout(timer); if (ac) ac.abort();
-    const q = f.text();
-    if (!q) { showFav(f, true, false); return; }
-    if (!f.gov || q.length < 2) { sug.hidden = true; return; }
-    timer = setTimeout(async () => {
-      const my = ++req; ac = new AbortController();
-      try {
-        const res = await suggest(q, f.gov, ac.signal);
-        if (my === req && f.text() === q) renderGeoList(f, res);
-      } catch (e) { if (e.name !== 'AbortError' && my === req) sug.hidden = true; }
-    }, 250);
-  });
-  input.addEventListener('keydown', e => {
-    if (sug.hidden) return;
-    const rows = Array.from(sug.querySelectorAll('.srow:not(.static)'));
-    if (!rows.length) return;
-    let i = rows.findIndex(r => r.classList.contains('act'));
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      i = e.key === 'ArrowDown' ? (i + 1) % rows.length : (i <= 0 ? rows.length - 1 : i - 1);
-      rows.forEach((r, k) => r.classList.toggle('act', k === i));
-      rows[i].scrollIntoView({ block: 'nearest' });
-    } else if (e.key === 'Enter' && i >= 0) { e.preventDefault(); rows[i].click(); }
-    else if (e.key === 'Escape') sug.hidden = true;
-  });
-  input.addEventListener('focus', () => { if (!f.text()) showFav(f, true, false); });
-  el.addEventListener('click', e => {
-    const b = e.target.closest('button[data-act]');
-    if (!b) return;
-    const act = b.dataset.act;
-    if (act === 'loc') useLocation(f);
-    else if (act === 'fav') { if (!sug.hidden && f.mode === 'fav') sug.hidden = true; else showFav(f, false, true); }
-  });
-  applyTexts(el);
-  f.setGov(LS.get('gov_' + key, ''), true);
-  return f;
-}
-function renderGeoList(f, res) {
-  const sug = f.sug; sug.innerHTML = ''; f.mode = 'geo';
-  if (!res.length) {
-    const d = document.createElement('div'); d.className = 'srow static'; d.textContent = T('noRes', { gov: govName(f.gov) }); sug.appendChild(d);
-  }
-  res.forEach(p => {
-    const d = document.createElement('div'); d.className = 'srow';
-    const box = document.createElement('div');
-    const a = document.createElement('div'); a.className = 'sname'; a.textContent = p.main; box.appendChild(a);
-    if (p.sub) { const b = document.createElement('div'); b.className = 'ssub'; b.textContent = p.sub; box.appendChild(b); }
-    d.appendChild(box);
-    d.onclick = () => f.setPoint({ name: p.name, lat: p.lat, lng: p.lng }, true);
-    sug.appendChild(d);
-  });
-  sug.hidden = false;
-}
-function showFav(f, auto, withSave) {
-  const list = LS.get('places', []), sug = f.sug;
-  sug.innerHTML = ''; f.mode = 'fav';
-  list.forEach((p, i) => {
-    const d = document.createElement('div'); d.className = 'srow';
-    const s = document.createElement('span'); s.textContent = '⭐ ' + p.name; d.appendChild(s);
-    d.onclick = () => f.setPoint(p);
-    const x = document.createElement('button'); x.type = 'button'; x.className = 'xbtn'; x.textContent = '✕';
-    x.onclick = ev => { ev.stopPropagation(); const l = LS.get('places', []); l.splice(i, 1); LS.set('places', l); showFav(f, auto, withSave); };
-    d.appendChild(x); sug.appendChild(d);
-  });
-  if (withSave) {
-    const row = document.createElement('div');
-    if (f.point) {
-      row.className = 'saverow';
-      const inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = T('favName'); inp.value = f.point.name.split(/[,،]/)[0].trim();
-      const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = T('favSave');
-      btn.onclick = () => {
-        const name = inp.value.trim() || f.point.name;
-        let l = LS.get('places', []).filter(p => p.name !== name);
-        l.unshift({ name, lat: f.point.lat, lng: f.point.lng });
-        LS.set('places', l.slice(0, 12)); showFav(f, auto, withSave);
-      };
-      row.appendChild(inp); row.appendChild(btn);
-    } else { row.className = 'srow static'; row.textContent = T('favNoPoint'); }
-    sug.appendChild(row);
-  } else if (!list.length && !auto) {
-    const row = document.createElement('div'); row.className = 'srow static'; row.textContent = T('favEmpty'); sug.appendChild(row);
-  }
-  sug.hidden = !sug.children.length;
-}
-function useLocation(f) {
-  if (!navigator.geolocation) { setMsg(T('errGeo')); return; }
-  setMsg('');
-  navigator.geolocation.getCurrentPosition(
-    p => { f.setPoint({ name: T('myLocation'), lat: p.coords.latitude, lng: p.coords.longitude }); },
-    () => setMsg(T('errLoc')), { enableHighAccuracy: true, timeout: 15000 });
-}
-function swapPlaces() {
-  const a = fields.from, b = fields.to;
-  const pa = a.point, ta = a.input.value, ga = a.gov;
-  a.point = b.point; a.input.value = b.input.value; a.setGov(b.gov, true);
-  b.point = pa; b.input.value = ta; b.setGov(ga, true);
-}
-document.addEventListener('click', e => {
-  document.querySelectorAll('.sug').forEach(s => { if (!s.parentElement.contains(e.target)) s.hidden = true; });
-});
-
-// ============ الخريطة (Leaflet من CDN، وبتتحمل وقت الحاجة بس) ============
-// ============ التشغيل ============
-let ctx = null;          // آخر نتيجة
-const routeMemo = {};    // طرق في الذاكرة لإعادة الحساب بسرعة
-function setMsg(t) { $('msg').textContent = t || ''; }
-function setBanner(key) {
-  const b = $('banner');
-  if (!key) { b.hidden = true; return; }
-  b.textContent = T(key); b.hidden = false; b.dataset.key = key;
-}
-function currentVeh() { return $('vehicle').value; }
-function routeKey(mode, pts) { return mode + '|' + pts.map(p => p.lat.toFixed(4) + ',' + p.lng.toFixed(4)).join(';'); }
-function cacheGet(key) { const c = LS.get('routes', {}); return c[key] || null; }
-function cachePut(key, route) {
-  const c = LS.get('routes', {});
-  const flat = []; route.coords.forEach(p => flat.push(rnd5(p[0]), rnd5(p[1])));
-  c[key] = { t: Date.now(), d: route.durationSec, c: flat };
-  const keys = Object.keys(c).sort((a, b) => c[b].t - c[a].t);
-  keys.slice(10).forEach(k => delete c[k]);
-  let ok = LS.set('routes', c);
-  if (!ok) { keys.slice(3).forEach(k => delete c[k]); LS.set('routes', c); }
-}
-function unflat(c) { const out = []; for (let i = 0; i < c.length; i += 2) out.push([c[i], c[i + 1]]); return out; }
-
-async function getRoute(pts, mode, key, opts) {
-  if (mode === 'line') {
-    return { coords: densify(pts.map(p => [p.lng, p.lat]), 300), durationSec: null, fromCache: false };
-  }
-  if (opts.reuse && routeMemo[key]) return routeMemo[key];
-  let route;
-  try {
-    if (navigator.onLine === false) throw new TypeError('offline');
-    route = await fetchRoadRoute(pts);
-    route.fromCache = false;
-    cachePut(key, route);
-  } catch (e) {
-    const hit = cacheGet(key);
-    if (hit && (e instanceof TypeError || e.key === 'errService')) route = { coords: unflat(hit.c), durationSec: hit.d, fromCache: true };
-    else throw e;
-  }
-  routeMemo[key] = route;
-  return route;
-}
-
-async function run(opts) {
-  opts = opts || {};
-  const btn = $('go');
-  setMsg(''); btn.disabled = true; btn.textContent = T('calculating');
-  try {
-    const list = [fields.from, fields.to];
-    for (const f of list) {
-      if (!f.point) {
-        const q = f.text();
-        if (!q) throw err('errNoPlace');
-        if (!f.gov) throw err('errNoGov');
-        let res = [];
-        try { res = await suggest(q, f.gov); } catch (e) { res = []; }
-        if (!res.length) res = await geocode(q, f.gov);
-        if (!res.length) throw err('errNotFound', { q: q + ' (' + govName(f.gov) + ')' });
-        f.setPoint(res[0], true);
+    function evaluate(prep, startMs, durMs) {
+      const sum = { right: 0, left: 0, front: 0, back: 0, night: 0, high: 0 };
+      let tot = 0;
+      const out = [];
+      for (const ch of prep.chunks) {
+        const t0 = startMs + ch.f0 * durMs, t1 = startMs + ch.f1 * durMs, dt = t1 - t0, tm = (t0 + t1) / 2;
+        const sp = sunPos(new Date(tm), ch.mid[0], ch.mid[1]);
+        const c = classify(sp.alt, sp.az, ch.head);
+        tot += dt; sum[c.cls] += dt;
+        out.push({ a: ch.a, b: ch.b, cls: c.cls, t0, t1 });
       }
+      return { chunks: out, sum, total: tot || durMs };
     }
-    const pts = list.map(f => f.point);
-    const veh = currentVeh();
-    const mode = LINE_MODES.includes(veh) ? 'line' : 'road';
-    const key = routeKey(mode, pts);
-    const route = await getRoute(pts, mode, key, opts);
-    const dist = pathLength(route.coords);
-    if (dist < 100) throw err('errClose');
 
-    const tv = $('time').value, dv = $('date').value;
-    if (!tv || !dv) throw err('errTime');
-    const [h, m] = tv.split(':').map(Number), [Y, M, D] = dv.split('-').map(Number);
-    const startMs = new Date(Y, M - 1, D, h, m).getTime();
-
-    let durMs;
-    if (mode === 'line') durMs = dist * LINE_DETOUR / (SPEEDS[veh] / 3.6) * 1000;
-    else durMs = route.durationSec * 1000 * (TRAFFIC[veh] || TRAFFIC_DEFAULT);
-
-    const mid = route.coords[Math.floor(route.coords.length / 2)];
-    let weather = null, weatherFailed = false;
-    if (navigator.onLine === false) weatherFailed = true;
-    else { try { weather = await fetchWeather(mid[1], mid[0], startMs, startMs + durMs + 3600e3); } catch (e) { weatherFailed = true; } }
-    const prep = prepare(route.coords);
-    const res = evaluate(prep, startMs, durMs);
-    // الألوان محسوبة على سما صافية عن قصد: الغيم مش داخل في الحساب نهائيًا، وبيتعرض كرسالة بس.
-    const sm = summarizeSeats(veh, seatExposure(prep, startMs, durMs, veh));
-    const first = route.coords[0];
-    const sunT = sunTimes(startMs, first[1], first[0]);
-
-    ctx = { key, pts, veh, mode, route, prep, startMs, durMs, res, sm, pick: null, weather, weatherFailed, sunT,
-      names: { from: pts[0].name, to: pts[pts.length - 1].name } };
-    saveRecent(pts, veh);
-    renderResult(true);
-  } catch (e) {
-    if (e.key) setMsg(T(e.key, e.params));
-    else setMsg(T('errNet'));
-  } finally {
-    btn.disabled = false; btn.textContent = T('calc');
-  }
-}
-
-// ============ عرض النتيجة ============
-function seatLabel(s) { return T('seatLbl', { row: T('rowN', { n: s.row + 1 }), pos: T(s.pos) }); }
-function bestLabel() {
-  const sm = ctx.sm, rows = new Set(sm.best.map(i => sm.seats[i].row));
-  if (sm.best.length > 1 && rows.size === 1) return T('rowN', { n: sm.seats[sm.best[0]].row + 1 });
-  return seatLabel(sm.bestSeat) + (sm.best.length > 1 ? T(sm.bestBlue ? 'orBlue' : 'orSimilar') : '');
-}
-function seatInfoText(sm, s) {
-  return T('seatInfo', { seat: seatLabel(s), state: T('st_' + s.cls), a: Math.round(s.eq / 60000), b: mins(sm.total), p: Math.round(s.e * 100) });
-}
-function renderLegend(el) {
-  el.innerHTML = ['blue', 'yellow', 'red'].map(c => '<div><i class="sw c-' + c + '"></i>' + esc(T('leg_' + c)) + '</div>').join('');
-}
-// بيرسم العربية من فوق (القدّام فوق) وكل كرسي بلونه
-function renderSeatMap(el, sm, opts) {
-  opts = opts || {};
-  const V = vehicleSeats(ctx.veh), showStar = !sm.allBlue && !sm.bestBlue;
-  el.innerHTML = ''; el.className = 'veh v-' + ctx.veh;
-  ['vlight l', 'vlight r', 'vtail l', 'vtail r', 'vmir l', 'vmir r', 'vwheel l f', 'vwheel r f', 'vwheel l b', 'vwheel r b'].forEach(c => {
-    const d = document.createElement('div'); d.className = c; el.appendChild(d);
-  });
-  const wind = document.createElement('div'); wind.className = 'vwind'; wind.textContent = '⬆ ' + T('seatFront'); el.appendChild(wind);
-  V.rows.forEach(r => {
-    const row = document.createElement('div'); row.className = 'vrow' + (r.bayBreak ? ' bay' : '');
-    const num = document.createElement('div'); num.className = 'vnum'; num.textContent = r.hasSeat ? String(r.seatRow + 1) : ''; row.appendChild(num);
-    r.cells.forEach(c => {
-      if (c.t === 'seat') {
-        const st = sm.seats[c.id], star = showStar && sm.best.indexOf(st.id) >= 0;
-        const b = document.createElement('button'); b.type = 'button';
-        b.className = 'seat c-' + st.cls + ' f-' + st.face + (opts.selected === st.id ? ' sel' : '');
-        b.textContent = opts.selected === st.id ? '📍' : star ? '⭐' : st.cls === 'red' ? '☀' : st.cls === 'yellow' ? '◐' : '';
-        b.setAttribute('aria-label', seatInfoText(sm, st));
-        b.onclick = () => { if (opts.onPick) opts.onPick(st); };
-        row.appendChild(b);
-      } else {
-        const d = document.createElement('div');
-        if (c.t === 'driver') { d.className = 'seat drv'; d.textContent = T('seatDriver'); }
-        else d.className = c.t === 'aisle' ? 'aisle' : 'gapc';
-        row.appendChild(d);
+    // ===== شكل المركبات والكراسي =====
+    // المقاسات بالمتر: fw للأمام، rt لليمين، up لفوق. حروف الصف: S كرسي، P كرسي الراكب جنب السواق، D السواق، _ ممر، . فاضي
+    const VEHICLES = {
+      microbus: {
+        L: 4.4, W: 1.7, H: 1.75, fw0: 3.2, pitch: 0.85, zs: [0.5, 0.85, 1.15], obs: 1.08,
+        side: { z0: 0.85, z1: 1.5, f0: 0.3, f1: 4.1 }, front: { z0: 0.7, z1: 1.7, hw: 0.75, slope: 0.5 }, rear: { z0: 0.9, z1: 1.5, hw: 0.5 },
+        layout: ['D..', 'SSS', 'SSS', 'SSS', 'SSS']
+      },
+      minivan: {
+        L: 3.6, W: 1.5, H: 1.4, fw0: 2.2, pitch: 0.75, zs: [0.45, 0.8, 1.1], obs: 0.95,
+        side: { z0: 0.7, z1: 1.25, f0: 0.2, f1: 3.3 }, front: { z0: 0.6, z1: 1.35, hw: 0.6, slope: 0.6 }, rear: { z0: 0.7, z1: 1.2, hw: 0.45 },
+        layout: ['D.', 'SS', 'SS', 'SS']
+      },
+      bus: {
+        L: 11, W: 2.5, H: 2.3, fw0: 8.4, pitch: 0.85, zs: [0.5, 0.9, 1.25], obs: 1.1,
+        side: { z0: 0.9, z1: 1.9, f0: 0.4, f1: 10.2 }, front: { z0: 0.6, z1: 2.2, hw: 1.1, slope: 0.4 }, rear: { z0: 1.0, z1: 1.8, hw: 0.9 },
+        layout: ['D....'].concat(Array(10).fill('SS_SS'))
+      },
+      car: {
+        L: 2.7, W: 1.45, H: 1.15, fw0: 1.55, pitch: 1.0, zs: [0.4, 0.7, 0.95], obs: 0.85,
+        side: { z0: 0.6, z1: 1.05, f0: 0.15, f1: 2.5 }, front: { z0: 0.5, z1: 1.1, hw: 0.55, slope: 1.0 }, rear: { z0: 0.65, z1: 1.05, hw: 0.45 },
+        layout: ['D.P', 'SSS']
+      },
+      train: {
+        L: 16, W: 2.8, H: 2.2, fw0: 12.4, bay: { pitch: 1.9, gap: 0.8 }, zs: [0.5, 0.9, 1.25], obs: 1.1,
+        side: { z0: 0.9, z1: 1.9, f0: 1.2, f1: 14.8 }, front: null, rear: null,
+        layout: Array(10).fill('SS_SS')
+      },
+      tram: {
+        L: 15, W: 2.5, H: 2.3, fw0: 11.4, bay: { pitch: 1.9, gap: 0.8 }, zs: [0.5, 0.9, 1.25], obs: 1.1,
+        side: { z0: 0.85, z1: 2.0, f0: 1.0, f1: 14.0 }, front: null, rear: null,
+        layout: Array(10).fill('SS_SS')
       }
-    });
-    el.appendChild(row);
-  });
-}
-function renderSeatCard() {
-  const sm = ctx.sm, info = $('seatInfo');
-  renderSeatMap($('seatMap'), sm, { selected: ctx.pick, onPick: st => { ctx.pick = ctx.pick === st.id ? null : st.id; renderSeatCard(); } });
-  renderLegend($('seatLegend'));
-  if (ctx.pick != null) { info.textContent = seatInfoText(sm, sm.seats[ctx.pick]); info.className = 'seatinfo on'; }
-  else { info.textContent = T('seatTip') + (sm.allBlue || sm.bestBlue ? '' : ' ' + T('seatStarNote')); info.className = 'seatinfo'; }
-}
-
-function renderResult(drawMapToo) {
-  if (!ctx) return;
-  $('result').hidden = false;
-  renderBig(); renderSeatCard(); renderInfo(); renderStrip(); renderShare();
-  $('note').textContent = T('note') + (ctx.mode === 'line' ? ' ' + T('noteLine') : '');
-  if (drawMapToo) $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-function renderBig() {
-  const { sm, res } = ctx, big = $('big');
-  big.className = 'card big';
-  let html;
-  if (sm.allBlue) {
-    big.classList.add('ok');
-    const night = (res.sum.night + res.sum.high) > 0.5 * res.total;
-    const why = night ? T('why_night') : T('why_far');
-    html = '<div class="arrow">😎</div><div class="ans">' + esc(T('sitAny')) + '</div><div class="why">' + esc(why) + '</div>';
-  } else {
-    html = '<div class="arrow">💺</div><div class="ans">' + esc(T('sitAt', { seat: bestLabel() })) + '</div><div class="why">' +
-      esc(T('whyBest', { a: Math.round(sm.bestSeat.eq / 60000), b: Math.round(sm.worst.eq / 60000), t: mins(sm.total) })) +
-      '<br>' + esc(T(sm.ins, sm.insP ? { fb: T(sm.insP.fb), lr: T(sm.insP.lr) } : null)) + '</div>';
-  }
-  big.innerHTML = html;
-}
-function uvLabel(u) { return u < 3 ? T('uv_low') : u < 6 ? T('uv_mod') : u < 8 ? T('uv_high') : u < 11 ? T('uv_vhigh') : T('uv_ext'); }
-function renderInfo() {
-  const { startMs, durMs, weather, sunT, route } = ctx, endMs = startMs + durMs, lines = [];
-  lines.push(['', T('durText', { n: mins(durMs) })]);
-  if (route.fromCache) lines.push(['', T('fromCache')]);
-  if (weather) {
-    const c = interp(weather, weather.cloud, startMs), t = interp(weather, weather.temp, startMs), u = interp(weather, weather.uv, startMs);
-    if (c != null) {
-      lines.push(['', T('wLine', { c: Math.round(c), t: t == null ? '–' : Math.round(t), u: u == null ? '–' : nf.format(u), l: u == null ? '–' : uvLabel(u) })]);
-      const ca = cloudAverage(weather, startMs, endMs);
-      if (ca != null && ca >= CLOUD_MSG_MIN) lines.push(['', T('cloudNote', { c: Math.round(ca) })]);
-    }
-  } else if (ctx.weatherFailed) lines.push(['', T('wFail')]);
-  if (sunT.rise && sunT.set) lines.push(['', T('sunLine', { r: fmtT(sunT.rise), s: fmtT(sunT.set) })]);
-  if (sunT.set) {
-    if (startMs < sunT.set && endMs > sunT.set) lines.push(['warn', T('warnCross', { s: fmtT(sunT.set) })]);
-    else if (startMs < sunT.set && endMs > sunT.set - 3600e3) lines.push(['warn', T('warnGolden', { s: fmtT(sunT.set) })]);
-  }
-  if (sunT.rise && startMs < sunT.rise + 3600e3 && endMs > sunT.rise) lines.push(['warn', T('warnRise')]);
-  $('info').innerHTML = lines.map(l => '<div class="line ' + l[0] + '">' + esc(l[1]) + '</div>').join('');
-}
-function renderStrip() {
-  const { res, startMs, durMs } = ctx, strip = $('strip');
-  strip.innerHTML = '';
-  const segs = [];
-  res.chunks.forEach(c => {
-    const w = c.t1 - c.t0, last = segs[segs.length - 1];
-    if (last && last.cls === c.cls) last.w += w; else segs.push({ cls: c.cls, w });
-  });
-  segs.forEach(s => {
-    const i = document.createElement('i');
-    i.className = 'p-' + s.cls;
-    i.style.width = (s.w / res.total * 100) + '%';
-    i.style.backgroundColor = 'var(--' + (s.cls === 'front' || s.cls === 'back' ? 'neutral' : s.cls === 'high' ? 'night' : s.cls) + ')';
-    strip.appendChild(i);
-  });
-  $('t0').textContent = fmtT(startMs);
-  $('t1').textContent = fmtT(startMs + durMs) + ' (' + mins(durMs) + ' ' + T('min') + ')';
-  const m = res.sum;
-  $('legend').innerHTML =
-    '<span><i class="dot p-right" style="background-color:var(--right)"></i>→ ' + T('legRight') + ' (' + mins(m.right) + ' ' + T('min') + ')</span>' +
-    '<span><i class="dot p-left" style="background-color:var(--left)"></i>← ' + T('legLeft') + ' (' + mins(m.left) + ' ' + T('min') + ')</span>' +
-    '<span><i class="dot p-front" style="background-color:var(--neutral)"></i>↕ ' + T('legFB') + ' (' + mins(m.front + m.back) + ' ' + T('min') + ')</span>' +
-    '<span><i class="dot" style="background-color:var(--night)"></i>☾ ' + T('legNight') + ' (' + mins(m.night + m.high) + ' ' + T('min') + ')</span>';
-}
-// ---- مشاركة ----
-function buildState() {
-  const p = x => [x.name, rnd5(x.lat), rnd5(x.lng)];
-  const o = { f: p(ctx.pts[0]), t: p(ctx.pts[ctx.pts.length - 1]), ve: ctx.veh, tm: hhmm(ctx.startMs) };
-  if (ymd(ctx.startMs) !== ymd(Date.now())) o.d = ymd(ctx.startMs);
-  return o;
-}
-function shareUrl() { return location.origin + location.pathname + '#' + b64e(JSON.stringify(buildState())); }
-function shareText() {
-  const ans = ctx.sm.allBlue ? T('shareAny') : T('shareSeat', { seat: bestLabel() });
-  return T('shareText', { ans, from: ctx.names.from, to: ctx.names.to, time: fmtT(ctx.startMs) });
-}
-function renderShare() {
-  $('btnShare').hidden = !navigator.share;
-  $('btnWa').href = 'https://wa.me/?text=' + encodeURIComponent(shareText() + '\n' + shareUrl());
-}
-$('btnShare').onclick = () => { if (ctx) navigator.share({ title: T('title'), text: shareText(), url: shareUrl() }).catch(() => {}); };
-$('btnCopy').onclick = async () => {
-  if (!ctx) return;
-  const url = shareUrl();
-  try { await navigator.clipboard.writeText(url); }
-  catch (e) { const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) {} ta.remove(); }
-  const sp = $('btnCopy').querySelector('span'); sp.textContent = T('copied');
-  setTimeout(() => { sp.textContent = T('copyBtn'); }, 1800);
-};
-
-// ---- آخر المشاوير ----
-function saveRecent(pts, veh) {
-  const p = x => ({ name: x.name, lat: rnd5(x.lat), lng: rnd5(x.lng) });
-  const item = { f: p(pts[0]), t: p(pts[pts.length - 1]), veh, ts: Date.now() };
-  const k = routeKey(LINE_MODES.includes(veh) ? 'line' : 'road', pts);
-  let l = LS.get('recent', []).filter(x => routeKey(LINE_MODES.includes(x.veh) ? 'line' : 'road', [x.f, x.t]) !== k);
-  l.unshift(item); LS.set('recent', l.slice(0, 6));
-  renderRecent();
-}
-function renderRecent() {
-  const l = LS.get('recent', []), box = $('recentList');
-  $('recentCard').hidden = !l.length;
-  box.innerHTML = '';
-  l.forEach((x, i) => {
-    const b = document.createElement('button'); b.type = 'button';
-    b.textContent = ({ car: '🚗 ', train: '🚆 ', tram: '🚋 ', bus: '🚌 ' }[x.veh] || '🚐 ') + x.f.name + (LANG === 'ar' ? ' ← ' : ' → ') + x.t.name;
-    b.onclick = () => {
-      fields.from.setPoint(x.f); fields.to.setPoint(x.t);
-      $('vehicle').value = x.veh; syncVehicle(); run();
     };
-    box.appendChild(b);
-  });
-}
-$('recentClear').onclick = () => { LS.set('recent', []); renderRecent(); };
+    const SEAT_CACHE = {};
+    function posKey(str, ch, si, cnt) {
+      if (ch === 'P') return 'pos_fp';
+      if (str.indexOf('_') >= 0) return ['pos_lw', 'pos_la', 'pos_ra', 'pos_rw'][si];
+      if (cnt === 3) return ['pos_left', 'pos_mid', 'pos_right'][si];
+      return si === 0 ? 'pos_left' : 'pos_right';
+    }
+    // الكرسي كصندوق (ضهره + اللي قاعد عليه) بيعمل ضل. bf0/bf1 = ضهر الكرسي بس (للكرسي نفسه)
+    function seatBox(g, id, fw, rt, face) {
+      const back = face === 'f' ? [fw - 0.27, fw - 0.15] : [fw + 0.15, fw + 0.27], full = face === 'f' ? [fw - 0.27, fw + 0.05] : [fw - 0.05, fw + 0.27];
+      return { id, f0: full[0], f1: full[1], bf0: back[0], bf1: back[1], r0: rt - 0.23, r1: rt + 0.23, z1: g.obs };
+    }
+    function vehicleSeats(key) {
+      if (SEAT_CACHE[key]) return SEAT_CACHE[key];
+      const g = VEHICLES[key], seats = [], rows = [], obs = [];
+      let seatRow = -1;
+      g.layout.forEach((str, li) => {
+        const hasSeat = /[SP]/.test(str);
+        if (hasSeat) seatRow++;
+        const n = str.length, cnt = (str.match(/[SP]/g) || []).length, cells = [];
+        let si = 0;
+        for (let c = 0; c < n; c++) {
+          const ch = str[c], rt = ((c + 0.5) / n - 0.5) * (g.W - 0.3);
+          if (ch === 'S' || ch === 'P') {
+            let fw, face = 'f';
+            if (g.bay) { const bay = Math.floor(seatRow / 2), w = seatRow % 2; fw = g.fw0 - bay * g.bay.pitch - w * g.bay.gap; face = w === 0 ? 'b' : 'f'; }
+            else fw = g.fw0 - seatRow * g.pitch;
+            const id = seats.length;
+            seats.push({ id, row: seatRow, fw, rt, face, pos: posKey(str, ch, si, cnt) });
+            obs.push(seatBox(g, id, fw, rt, face));
+            cells.push({ t: 'seat', id }); si++;
+          } else {
+            if (ch === 'D') obs.push(seatBox(g, -1, hasSeat ? g.fw0 : g.fw0 + g.pitch, rt, 'f'));
+            cells.push({ t: ch === 'D' ? 'driver' : ch === '_' ? 'aisle' : 'gap' });
+          }
+        }
+        rows.push({ hasSeat, seatRow: hasSeat ? seatRow : null, cells, bayBreak: !!(g.bay && hasSeat && seatRow % 2 === 1) });
+      });
+      return (SEAT_CACHE[key] = { g, seats, rows, obs, nRows: seatRow + 1 });
+    }
+    function hitBox(fw, rt, z, dF, dR, dU, f0, f1, r0, r1, z1, tMax) {
+      let tn = 0, tf = tMax;
+      const P = [fw, rt, z], D = [dF, dR, dU], LO = [f0, r0, 0], HI = [f1, r1, z1];
+      for (let k = 0; k < 3; k++) {
+        if (Math.abs(D[k]) < 1e-9) { if (P[k] < LO[k] || P[k] > HI[k]) return false; }
+        else {
+          let t1 = (LO[k] - P[k]) / D[k], t2 = (HI[k] - P[k]) / D[k];
+          if (t1 > t2) { const x = t1; t1 = t2; t2 = x; }
+          if (t1 > tn) tn = t1;
+          if (t2 < tf) tf = t2;
+          if (tn >= tf) return false;
+        }
+      }
+      return true;
+    }
+    // الشعاع طالع من الكرسي ناحية الشمس: لو خرج من زجاج يبقى مشمس، ولو خبط في السقف أو الحيطة أو ضهر كرسي يبقى ضل
+    function rayLit(V, seat, rt, z, dF, dR, dU) {
+      const g = V.g, fw = seat.fw;
+      let t = Infinity, face = '';
+      if (dU > 1e-9) { const tt = (g.H - z) / dU; if (tt < t) { t = tt; face = 'roof'; } }
+      if (dF > 1e-9) { const tt = (g.L - fw) / dF; if (tt < t) { t = tt; face = 'front'; } }
+      else if (dF < -1e-9) { const tt = (0 - fw) / dF; if (tt < t) { t = tt; face = 'rear'; } }
+      if (dR > 1e-9) { const tt = (g.W / 2 - rt) / dR; if (tt < t) { t = tt; face = 'side'; } }
+      else if (dR < -1e-9) { const tt = (-g.W / 2 - rt) / dR; if (tt < t) { t = tt; face = 'side'; } }
+      if (!isFinite(t) || t < 0) return 0;
+      for (const o of V.obs) {
+        const own = o.id === seat.id;
+        if (hitBox(fw, rt, z, dF, dR, dU, own ? o.bf0 : o.f0, own ? o.bf1 : o.f1, o.r0, o.r1, o.z1, t)) return 0;
+      }
+      const hf = fw + t * dF, hr = rt + t * dR, hz = z + t * dU;
+      if (face === 'side') return hz >= g.side.z0 && hz <= g.side.z1 && hf >= g.side.f0 && hf <= g.side.f1 ? 1 : 0;
+      if (face === 'front') return g.front && hz >= g.front.z0 && hz <= g.front.z1 && Math.abs(hr) <= g.front.hw ? 1 : 0;
+      if (face === 'rear') return g.rear && hz >= g.rear.z0 && hz <= g.rear.z1 && Math.abs(hr) <= g.rear.hw ? 1 : 0;
+      return g.front && hf >= g.L - g.front.slope && Math.abs(hr) <= g.front.hw ? 1 : 0; // السقف: الجزء المايل من الزجاج الأمامي بس
+    }
+    const LIT_CACHE = new Map();
+    const ZW = [0.25, 0.45, 0.3]; // وزن الرجلين والجسم والراس
+    // نسبة الشمس المباشرة على كل كرسي (0 لـ 1) لزاوية شمس معينة بالنسبة لاتجاه العربية
+    function litTable(key, relDeg, alt) {
+      const rq = (Math.round(relDeg / 2) * 2) % 360, aq = Math.min(90, Math.max(2, Math.round(alt / 2) * 2)), ck = key + '|' + rq + '|' + aq;
+      let t = LIT_CACHE.get(ck);
+      if (t) return t;
+      const V = vehicleSeats(key), g = V.g, ca = Math.cos(aq * RAD);
+      const dF = ca * Math.cos(rq * RAD), dR = ca * Math.sin(rq * RAD), dU = Math.sin(aq * RAD);
+      t = new Float32Array(V.seats.length);
+      V.seats.forEach((s, i) => {
+        let hit = 0;
+        g.zs.forEach((z, k) => { let h = 0; for (const o of [-0.15, 0, 0.15]) h += rayLit(V, s, s.rt + o, z, dF, dR, dU); hit += ZW[k] * h / 3; });
+        t[i] = hit;
+      });
+      LIT_CACHE.set(ck, t);
+      return t;
+    }
+    function sunStrength(alt) { return Math.min(1, dni(alt) / 800); }
+    // الشمس اللي هتاخدها كل كرسي طول المشوار (بالمللي ثانية المكافئة لشمس كاملة)
+    function seatExposure(prep, startMs, durMs, vehKey) {
+      const n = vehicleSeats(vehKey).seats.length, eq = new Float64Array(n);
+      let tot = 0;
+      for (const ch of prep.chunks) {
+        const t0 = startMs + ch.f0 * durMs, t1 = startMs + ch.f1 * durMs, dt = t1 - t0, tm = (t0 + t1) / 2;
+        tot += dt;
+        const sp = sunPos(new Date(tm), ch.mid[0], ch.mid[1]);
+        if (sp.alt < 2) continue;
+        const w = sunStrength(sp.alt) * dt;
+        const lit = litTable(vehKey, ((sp.az - ch.head) % 360 + 360) % 360, sp.alt);
+        for (let i = 0; i < n; i++) eq[i] += lit[i] * w;
+      }
+      return { eq, total: tot || durMs };
+    }
+    const BLUE_MAX = 0.07, RED_MIN = 0.35, SIG = 0.06;
+    function seatClass(eqMs, totalMs) {
+      const e = eqMs / totalMs;
+      if (e < BLUE_MAX || eqMs < 60000) return 'blue';
+      return e >= RED_MIN ? 'red' : 'yellow';
+    }
+    function minSeat(eq) {
+      let bi = 0;
+      for (let i = 1; i < eq.length; i++) if (eq[i] < eq[bi] - 1e-6) bi = i;
+      return { idx: bi, v: eq[bi] };
+    }
+    function summarizeSeats(vehKey, ex) {
+      const V = vehicleSeats(vehKey), tot = ex.total;
+      const seats = V.seats.map((s, i) => Object.assign({}, s, { eq: ex.eq[i], e: ex.eq[i] / tot, cls: seatClass(ex.eq[i], tot) }));
+      let bestSeat = seats[0], maxE = 0, worst = seats[0];
+      seats.forEach(s => { if (s.e < bestSeat.e - 1e-9) bestSeat = s; if (s.e > worst.e) worst = s; maxE = Math.max(maxE, s.e); });
+      const avg = f => { const l = seats.filter(f); return l.length ? l.reduce((a, s) => a + s.e, 0) / l.length : 0; };
+      const mid = (V.nRows - 1) / 2;
+      const fb = avg(s => s.row < mid) - avg(s => s.row > mid);   // موجب = قدام أسوأ
+      const lr = avg(s => s.rt > 0.05) - avg(s => s.rt < -0.05);  // موجب = اليمين أسوأ
+      const group = seats.filter(s => s.e <= bestSeat.e + 0.02);
+      // لو كذا كرسي بنفس الجودة نختار اللي يوافق النصيحة (ورا لو الشمس من قدام، وهكذا)
+      const pref = s => (fb > SIG ? s.row : fb < -SIG ? -s.row : 0) / Math.max(1, V.nRows) + (lr > SIG ? -s.rt : lr < -SIG ? s.rt : 0) * 0.1;
+      bestSeat = group.reduce((a, b) => pref(b) > pref(a) + 1e-9 ? b : a, group[0]);
+      const best = group.map(s => s.id), bestBlue = bestSeat.cls === 'blue';
+      const allBlue = seats.every(s => s.cls === 'blue');
+      let ins = null, insP = null;
+      if (!allBlue) {
+        const rs = Math.abs(fb) >= SIG, ss = Math.abs(lr) >= SIG;
+        if (rs && !ss) ins = fb > 0 ? 'ins_back' : 'ins_front';
+        else if (ss && !rs) ins = lr > 0 ? 'ins_left' : 'ins_right';
+        else if (rs && ss) { ins = 'ins_both'; insP = { fb: fb > 0 ? 'word_back' : 'word_front', lr: lr > 0 ? 'word_left' : 'word_right' }; }
+        else ins = 'ins_even';
+      }
+      return { seats, best, bestSeat, bestBlue, worst, maxE, allBlue, ins, insP, total: tot };
+    }
+    function sunTimes(dayMs, lat, lng) {
+      const d0 = new Date(dayMs); d0.setHours(0, 0, 0, 0);
+      const t0 = d0.getTime(), TH = -0.833;
+      let prev = sunPos(d0, lat, lng).alt, rise = null, set = null;
+      for (let m = 1; m <= 1440; m++) {
+        const t = t0 + m * 60000, a = sunPos(new Date(t), lat, lng).alt;
+        if (prev < TH && a >= TH && rise === null) rise = t;
+        if (prev >= TH && a < TH) set = t;
+        prev = a;
+      }
+      return { rise, set };
+    }
+    function parseOpenMeteo(j) {
+      const h = j && j.hourly;
+      if (!h || !h.time) return null;
+      const off = (j.utc_offset_seconds || 0) * 1000;
+      const times = h.time.map(s => {
+        const m = /^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/.exec(s);
+        return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) - off;
+      });
+      return { times, cloud: h.cloud_cover || [], uv: h.uv_index || [], temp: h.temperature_2m || [] };
+    }
+    function interp(w, arr, ms) {
+      const t = w.times;
+      if (!t.length || !arr.length) return null;
+      if (ms <= t[0]) return arr[0];
+      if (ms >= t[t.length - 1]) return arr[arr.length - 1];
+      let i = 0;
+      while (i < t.length - 1 && t[i + 1] < ms) i++;
+      const f = (ms - t[i]) / (t[i + 1] - t[i]), a = arr[i], b = arr[i + 1];
+      if (a == null || b == null) return a == null ? b : a;
+      return a + (b - a) * f;
+    }
+    // متوسط الغيم (%) طول المشوار. للعرض كرسالة بس، ومش داخل في أي حساب.
+    function cloudAverage(w, startMs, endMs) {
+      let sum = 0, n = 0;
+      for (let t = startMs; t <= endMs + 1; t += 600000) {
+        const c = interp(w, w.cloud, t);
+        if (c != null) { sum += Math.min(100, Math.max(0, c)); n++; }
+      }
+      return n ? sum / n : null;
+    }
+    function b64e(s) {
+      const bytes = new TextEncoder().encode(s); let bin = '';
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    function b64d(s) {
+      s = s.replace(/-/g, '+').replace(/_/g, '/');
+      while (s.length % 4) s += '=';
+      const bin = atob(s);
+      return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+    }
+    // ==LOGIC-END==
 
-// ============ ربط الواجهة ============
-function syncVehicle() { LS.set('vehicle', currentVeh()); }
-function setupStatic() {
-  fields.from = makeField('from', 'from');
-  fields.to = makeField('to', 'to');
-  $('slotFrom').appendChild(fields.from.el);
-  $('slotTo').appendChild(fields.to.el);
-  $('swap').onclick = swapPlaces;
-  $('form').addEventListener('submit', e => { e.preventDefault(); run(); });
-  $('vehicle').addEventListener('change', syncVehicle);
-  $('btnLang').onclick = () => { LANG = LANG === 'ar' ? 'en' : 'ar'; LS.set('lang', LANG); applyLang(); };
-  $('btnTheme').onclick = () => { THEME = THEME === 'auto' ? 'light' : THEME === 'light' ? 'dark' : 'auto'; LS.set('theme', THEME); applyTheme(); };
-  window.addEventListener('online', () => setBanner(null));
-  window.addEventListener('offline', () => setBanner('offline'));
-  const n = new Date();
-  $('time').value = pad(n.getHours()) + ':' + pad(n.getMinutes());
-  $('date').value = ymd(n.getTime());
-  const sv = LS.get('vehicle', 'microbus'); if ($('vehicle').querySelector('option[value="' + sv + '"]')) $('vehicle').value = sv;
-  syncVehicle();
-}
-function applyLang() {
-  document.documentElement.lang = LANG;
-  document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
-  document.title = T('title');
-  applyTexts(document);
-  [fields.from, fields.to].forEach(f => { if (f) f.refresh(); });
-  $('btnLang').textContent = LANG === 'ar' ? 'EN' : 'ع';
-  const kb = $('banner'); if (!kb.hidden && kb.dataset.key) kb.textContent = T(kb.dataset.key);
-  $('note').textContent = T('note');
-  renderRecent();
-  if (ctx) renderResult(false);
-}
+    // ============ الترجمة ============
+    const I18N = {
+      ar: {
+        title: 'اقعد فين؟',
+        sub: "اكتب رايح منين لفين وميعاد المشوار ونوع المواصلة، وأنا أرسملك الكراسي وألوّنها حسب الشمس عشان تعرف تقعد فين.",
+        from: 'أنا فين؟', to: 'رايح فين؟',
+        phFrom: 'مثال: محطة مصر، الإسكندرية', phTo: 'مثال: سموحة، الإسكندرية',
+        swap: 'اقلب الاتجاه', noRes: "مفيش نتايج في {gov}. جرب كلمات تانية.",
+        time: 'ساعة البداية', date: 'اليوم', vehicle: 'بتركب إيه؟',
+        v_microbus: "ميكروباص (12 كرسي)", v_bus: "أتوبيس (40 كرسي)", v_car: "عربية ملاكي (4 كراسي)", v_train: "قطر – عربية واحدة 40 كرسي (خط تقريبي)", v_tram: "ترام – عربية واحدة 40 كرسي (خط تقريبي)",
+        calc: 'احسب', calculating: 'بحسب...',
+        locTip: 'موقعي الحالي', favTip: 'الأماكن المحفوظة',
+        themeTip: 'الشكل (تلقائي / فاتح / داكن)', langTip: 'اللغة',
+        myLocation: 'موقعي الحالي',
+        favEmpty: 'مفيش أماكن محفوظة لسه. اختار مكان وبعدين اضغط ⭐ واحفظه.',
+        favName: 'اسم المكان (البيت، الشغل...)', favSave: 'احفظ',
+        favNoPoint: "اختار المكان من القايمة الأول عشان تحفظه.",
+        errNoPlace: 'اكتب المكان الأول', errNotFound: 'مالقيتش المكان: {q}', errRoute: 'ماقدرتش ألاقي طريق بين المكانين',
+        errService: 'خدمة الطرق مش شغالة دلوقتي، جرب كمان شوية', errNet: 'في مشكلة في الاتصال، اتأكد من النت وجرب تاني',
+        errClose: 'المكانين قريبين من بعض جدًا', errLoc: 'ماقدرتش أحدد موقعك، اسمح بالإذن أو اكتب المكان',
+        errGeo: 'المتصفح مش بيدعم تحديد الموقع', errTime: 'اكتب ساعة البداية واليوم',
+        offline: 'مفيش نت دلوقتي: الأماكن والطرق المحفوظة بس هي اللي هتشتغل.',
+        fromCache: 'الطريق ده محفوظ من قبل، فاتحسب من غير نت.',
+        sitAny: "اقعد في أي كرسي",
+        why_far: "الشمس مش هتدخل على الكراسي أغلب الوقت (فوق راسك أو في اتجاه مش هيضايقك).",
+        why_night: 'الشمس تحت الأفق أغلب المشوار.',
+        min: 'د', durText: 'المشوار حوالي {n} دقيقة',
+        tlTitle: "اتجاه الشمس على مدار المشوار",
+        legRight: 'على اليمين', legLeft: 'على الشمال', legFB: 'قدام أو ورا', legNight: 'ليل أو فوق راسك',
+        bestTitle: 'أحسن ميعاد تتحرك فيه', chartCap: "الشمس اللي هتاخدها على أحسن كرسي حسب ميعاد التحرك (بالدقايق)",
+        bestBetter: "لو اتحركت الساعة {t} هتقل الشمس على أحسن كرسي من {a} لـ {b} دقيقة.",
+        bestOk: 'ميعادك كويس، مفيش ميعاد قريب أحسن منه بفرق ملحوظ.',
+        bestNone: "في أي ميعاد قريب هتلاقي كرسي مفيهوش شمس تقريبًا، فمفيش داعي تغيّر ميعادك.",
+        bestApply: 'اتحرك الساعة {t}', bestTip: "{t}: أحسن كرسي هياخد شمس ≈ {a} دقيقة ({seat})",
+        wLine: 'الطقس وقت التحرك: غيم {c}% · حرارة {t}° · UV {u} ({l})',
+        wFail: 'ماقدرتش أجيب الطقس، فالحساب على سما صافية.',
+        uv_low: 'منخفض', uv_mod: 'متوسط', uv_high: 'عالي', uv_vhigh: 'عالي جدًا', uv_ext: 'شديد',
+        cloudNote: "فيه غيوم وقت المشوار (حوالي {c}%). الغيوم مش محسوبة في النتيجة، والألوان معروضة كأن السما صافية.",
+        sunLine: 'شروق {r} · غروب {s}',
+        warnCross: 'المشوار هيعدي على الغروب ({s})، وبعده مفيش شمس.',
+        warnGolden: 'المشوار قريب من الغروب ({s})، والشمس الواطية بتبقى قوية على الشباك.',
+        warnRise: 'المشوار بيبدأ مع الشروق، والشمس الواطية في الأول بتبقى قوية.',
+        mapTitle: 'شكل الطريق',
+        shareBtn: 'مشاركة', waBtn: 'واتساب', copyBtn: 'نسخ الرابط', copied: 'اتنسخ ✓', shareAny: "أي كرسي",
+        shareText: '{ans} في مشوار {from} ← {to} الساعة {time}.',
+        retTitle: 'الرجوع', retTime: 'ميعاد الرجوع', retGo: 'احسب الرجوع',
+        recentTitle: 'آخر مشاويرك', recentClear: 'مسح',
+        note: "الحساب بيعتمد على مكان الشمس واتجاه الطريق وشدتها، وعلى شكل تقريبي للعربية (مقاسات الشبابيك والكراسي). مابيحسبش ضل العمارات والأشجار ولا الستاير. الطريق المتحسب ممكن يختلف عن طريق المواصلة الفعلي، ومدة المشوار تقديرية (وقت الطريق الفاضي × معامل زحمة ووقفات).",
+        noteLine: 'القطر والترام محسوبين على خط مستقيم بين المكانين وسرعة تقريبية، فالدقة معاهم أقل.',
+        v_minivan: "ميكروباص صغير (6 كراسي)",
+        sitAt: "اقعد في {seat}",
+        orSimilar: " (أو أي كرسي عليه ⭐)",
+        seatTitle: "الكراسي حسب الشمس",
+        seatFront: "قدّام",
+        seatDriver: "السواق",
+        leg_blue: "أزرق: مفيش شمس تقريبًا، دي أحسن كراسي",
+        leg_yellow: "أصفر: شمس متوسطة، هتحس بيها شوية",
+        leg_red: "أحمر: شمس كتير، أكتر كراسي هتضايقك",
+        seatTip: "اضغط على أي كرسي وأقولك الشمس عليه قد إيه.",
+        rowN: "الصف {n}",
+        seatLbl: "{row} · {pos}",
+        pos_left: "شمال",
+        pos_mid: "النص",
+        pos_right: "يمين",
+        pos_lw: "شمال جنب الشباك",
+        pos_la: "شمال جنب الممر",
+        pos_ra: "يمين جنب الممر",
+        pos_rw: "يمين جنب الشباك",
+        pos_fp: "جنب السواق",
+        st_blue: "مفيش شمس تقريبًا",
+        st_yellow: "شمس متوسطة",
+        st_red: "شمس كتير",
+        seatInfo: "{seat}: {state}. شمس حوالي {a} دقيقة من {b} ({p}% من المشوار).",
+        whyBest: "أحسن كرسي هياخد شمس حوالي {a} دقيقة، وأسوأ كرسي حوالي {b} دقيقة من {t}.",
+        ins_back: "الشمس غالبًا هتبقى من قدام، فاقعد ورا. اليمين والشمال مش هيفرقوا كتير.",
+        ins_front: "الشمس غالبًا هتبقى من ورا، فاقعد قدام. اليمين والشمال مش هيفرقوا كتير.",
+        ins_left: "الشمس غالبًا هتبقى على اليمين، فاقعد ناحية الشمال. الصف مش هيفرق كتير.",
+        ins_right: "الشمس غالبًا هتبقى على الشمال، فاقعد ناحية اليمين. الصف مش هيفرق كتير.",
+        ins_both: "الأحسن تقعد {fb} وناحية {lr}.",
+        ins_even: "مفيش فرق كبير بين الكراسي، فاقعد على أي كرسي مش أحمر.",
+        word_back: "ورا",
+        word_front: "قدام",
+        word_left: "الشمال",
+        word_right: "اليمين",
+        shareSeat: "اقعد في {seat}",
+        orBlue: " (أو أي كرسي أزرق)",
+        seatStarNote: "⭐ معناها أقل كراسي شمس.",
+        govPick: "اختار المحافظة",
+        phNoGov: "اختار المحافظة الأول",
+        phIn: "اكتب اسم المكان جوه {gov}",
+        errNoGov: "اختار المحافظة الأول (فوق خانة المكان)",
+      },
+      en: {
+        title: 'Where to sit?',
+        sub: "Enter your trip, start time and vehicle, and I'll draw the seats and color them by sun so you know where to sit.",
+        from: 'From', to: 'To',
+        phFrom: 'e.g. Misr Station, Alexandria', phTo: 'e.g. Smouha, Alexandria',
+        swap: 'Swap', noRes: "No results in {gov}. Try different words.",
+        time: 'Start time', date: 'Date', vehicle: 'Vehicle',
+        v_microbus: "Microbus (12 seats)", v_bus: "Bus (40 seats)", v_car: "Car (4 seats)", v_train: "Train – one car, 40 seats (straight-line estimate)", v_tram: "Tram – one car, 40 seats (straight-line estimate)",
+        calc: 'Calculate', calculating: 'Calculating...',
+        locTip: 'My location', favTip: 'Saved places',
+        themeTip: 'Theme (auto / light / dark)', langTip: 'Language',
+        myLocation: 'My location',
+        favEmpty: 'No saved places yet. Pick a place, then tap ⭐ to save it.',
+        favName: 'Name (Home, Work...)', favSave: 'Save',
+        favNoPoint: "Pick a place from the list first, then save it.",
+        errNoPlace: 'Enter a place first', errNotFound: "Couldn't find: {q}", errRoute: "Couldn't find a route between the places",
+        errService: 'The routing service is down right now, try again shortly', errNet: 'Connection problem. Check your internet and retry.',
+        errClose: 'The two places are too close together', errLoc: "Couldn't get your location. Allow permission or type the place.",
+        errGeo: "This browser doesn't support geolocation", errTime: 'Enter a start time and date',
+        offline: "You're offline: only saved places and routes will work.",
+        fromCache: 'Used a previously saved route, so this worked offline.',
+        sitAny: "Any seat is fine",
+        why_far: "The sun mostly won't reach the seats (overhead or at an angle that doesn't bother you).",
+        why_night: 'The sun is below the horizon for most of the trip.',
+        min: 'min', durText: 'Trip takes about {n} min',
+        tlTitle: "Sun direction along the trip",
+        legRight: 'On the right', legLeft: 'On the left', legFB: 'Ahead or behind', legNight: 'Night or overhead',
+        bestTitle: 'Best time to leave', chartCap: "Sun on the best seat, by departure time (minutes)",
+        bestBetter: "Leaving at {t} cuts the sun on the best seat from {a} to {b} min.",
+        bestOk: 'Your time is good; nothing nearby is noticeably better.',
+        bestNone: "At any nearby time there is a seat with almost no sun, so no need to change your time.",
+        bestApply: 'Leave at {t}', bestTip: "{t}: the best seat gets ≈ {a} min of sun ({seat})",
+        wLine: 'Weather at departure: {c}% clouds · {t}° · UV {u} ({l})',
+        wFail: "Couldn't get the weather, so this assumes a clear sky.",
+        uv_low: 'low', uv_mod: 'moderate', uv_high: 'high', uv_vhigh: 'very high', uv_ext: 'extreme',
+        cloudNote: "There are clouds during the trip (about {c}%). Clouds are not counted in the result; the colors assume a clear sky.",
+        sunLine: 'Sunrise {r} · Sunset {s}',
+        warnCross: 'The trip crosses sunset ({s}); after that there is no sun.',
+        warnGolden: 'The trip is close to sunset ({s}); the low sun is strong through the windows.',
+        warnRise: 'The trip starts around sunrise; the low sun is strong at first.',
+        mapTitle: 'Route',
+        shareBtn: 'Share', waBtn: 'WhatsApp', copyBtn: 'Copy link', copied: 'Copied ✓', shareAny: "Any seat",
+        shareText: '{ans} on the trip {from} → {to} at {time}.',
+        retTitle: 'Return trip', retTime: 'Return time', retGo: 'Calculate return',
+        recentTitle: 'Recent trips', recentClear: 'Clear',
+        note: "The estimate uses the sun's position, road direction, sun strength and an approximate vehicle shape (window and seat sizes). It ignores shade from buildings and trees, and curtains. The computed route may differ from the vehicle's actual route, and the trip time is an estimate (free-flow road time × a traffic and stops factor).",
+        noteLine: 'Trains and trams are computed on a straight line between the two places at an approximate speed, so they are less accurate.',
+        v_minivan: "Mini van (6 seats)",
+        sitAt: "Sit in {seat}",
+        orSimilar: " (or any seat with ⭐)",
+        seatTitle: "Seats by sun",
+        seatFront: "Front",
+        seatDriver: "Driver",
+        leg_blue: "Blue: almost no sun, the best seats",
+        leg_yellow: "Yellow: medium sun, you will feel it a bit",
+        leg_red: "Red: lots of sun, the worst seats",
+        seatTip: "Tap any seat to see how much sun it gets.",
+        rowN: "Row {n}",
+        seatLbl: "{row} · {pos}",
+        pos_left: "left",
+        pos_mid: "middle",
+        pos_right: "right",
+        pos_lw: "left window",
+        pos_la: "left aisle",
+        pos_ra: "right aisle",
+        pos_rw: "right window",
+        pos_fp: "next to driver",
+        st_blue: "almost no sun",
+        st_yellow: "medium sun",
+        st_red: "lots of sun",
+        seatInfo: "{seat}: {state}. About {a} min of sun out of {b} ({p}% of the trip).",
+        whyBest: "The best seat gets about {a} min of sun and the worst about {b} min, out of {t}.",
+        ins_back: "The sun will mostly be ahead, so sit toward the back. Left or right won't matter much.",
+        ins_front: "The sun will mostly be behind, so sit toward the front. Left or right won't matter much.",
+        ins_left: "The sun will mostly be on the right, so sit on the left. The row won't matter much.",
+        ins_right: "The sun will mostly be on the left, so sit on the right. The row won't matter much.",
+        ins_both: "Best: sit toward the {fb}, on the {lr}.",
+        ins_even: "There's no big difference between seats, so pick any seat that is not red.",
+        word_back: "back",
+        word_front: "front",
+        word_left: "left",
+        word_right: "right",
+        shareSeat: "Sit in {seat}",
+        orBlue: " (or any blue seat)",
+        seatStarNote: "⭐ marks the seats with the least sun.",
+        govPick: "Choose governorate",
+        phNoGov: "Choose a governorate first",
+        phIn: "Type a place in {gov}",
+        errNoGov: "Choose a governorate first (above the place box)",
+      }
+    };
 
-// ---- فتح رابط مشاركة ----
-function loadFromHash() {
-  const h = location.hash.slice(1);
-  if (!h) return false;
-  try {
-    const o = JSON.parse(b64d(h));
-    const pt = a => ({ name: String(a[0]).slice(0, 120), lat: +a[1], lng: +a[2] });
-    const f = pt(o.f), t = pt(o.t);
-    if (![f.lat, f.lng, t.lat, t.lng].every(isFinite)) return false;
-    fields.from.setPoint(f); fields.to.setPoint(t);
-    if (o.ve && $('vehicle').querySelector('option[value="' + o.ve + '"]')) $('vehicle').value = o.ve;
-    if (/^\d\d:\d\d$/.test(o.tm || '')) $('time').value = o.tm;
-    if (/^\d{4}-\d\d-\d\d$/.test(o.d || '')) $('date').value = o.d;
-    syncVehicle();
-    return true;
-  } catch (e) { return false; }
-}
+    Object.assign(I18N.ar, { barBest: 'أحسن كرسي', barWorst: 'أسوأ كرسي', seatsWord: 'كرسي' });
+    Object.assign(I18N.en, { barBest: 'Best seat', barWorst: 'Worst seat', seatsWord: 'seats' });
 
-setupStatic();
-applyTheme();
-applyLang();
-if (navigator.onLine === false) setBanner('offline');
-if (loadFromHash()) run();
+    // ============ أدوات عامة ============
+    const $ = id => document.getElementById(id);
+    const LS = {
+      get(k, d) { try { const v = localStorage.getItem('sun.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+      set(k, v) { try { localStorage.setItem('sun.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+    };
+    let LANG = LS.get('lang', 'ar');
+    let THEME = LS.get('theme', 'auto');
+    const T = (k, p) => {
+      let s = (I18N[LANG] && I18N[LANG][k] != null) ? I18N[LANG][k] : (I18N.ar[k] != null ? I18N.ar[k] : k);
+      if (p) for (const x in p) s = s.split('{' + x + '}').join(p[x]);
+      return s;
+    };
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const pad = n => String(n).padStart(2, '0');
+    const nf = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
+    const fmtT = ms => new Date(ms).toLocaleTimeString(LANG === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US', { hour: 'numeric', minute: '2-digit' });
+    const mins = ms => Math.round(ms / 60000);
+    const hhmm = ms => { const d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+    const ymd = ms => { const d = new Date(ms); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+    const shortName = n => n.split(/[,،]/).slice(0, 3).map(s => s.trim()).join(LANG === 'ar' ? '، ' : ', ');
+    const err = (key, params) => { const e = new Error(key); e.key = key; e.params = params; return e; };
 
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-}
-</script>
-  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "43522f5f311847e49122aaebb7209891"}'></script><!-- End Cloudflare Web Analytics -->
+    const LINE_MODES = ['train', 'tram'];
+    const CLOUD_MSG_MIN = 30; // أقل متوسط غيم (%) تظهر عنده رسالة الغيوم
+    // وقت OSRM هو وقت عربية ملاكي على طريق فاضي. بنضربه في معامل زحمة ووقفات حسب نوع المواصلة (تقديري، عدّله على حسب مشاويرك الحقيقية).
+    const TRAFFIC = { car: 1.2, minivan: 1.35, microbus: 1.4, bus: 1.55 };
+    const TRAFFIC_DEFAULT = 1.4;
+    // القطر والترام محسوبين على خط مستقيم بين المكانين، فبنزود المسافة لأن السكة الحقيقية أطول من الخط المستقيم
+    const SPEEDS = { train: 70, tram: 18 };
+    const LINE_DETOUR = 1.15;
+
+    function applyTexts(root) {
+      root.querySelectorAll('[data-i]').forEach(e => { e.textContent = T(e.dataset.i); });
+      root.querySelectorAll('[data-ph]').forEach(e => { e.placeholder = T(e.dataset.ph); });
+      root.querySelectorAll('[data-tip]').forEach(e => { e.title = T(e.dataset.tip); e.setAttribute('aria-label', T(e.dataset.tip)); });
+    }
+    function applyTheme() {
+      if (THEME === 'auto') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', THEME);
+      $('btnTheme').textContent = THEME === 'auto' ? '🌗' : THEME === 'light' ? '☀️' : '🌙';
+    }
+
+    // ============ الاتصال بالخدمات (عن طريق الـWorker لو موجود) ============
+    let USE_PROXY = false;
+    const proxyReady = (async () => {
+      try {
+        const r = await fetch('/api/health', { cache: 'no-store' });
+        if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) return;
+        USE_PROXY = !!(await r.json()).ok;
+      } catch (e) { /* مفيش Worker: هنكلم الخدمات مباشرة */ }
+    })();
+    // ============ المحافظات ============
+    // bb = [غرب, جنوب, شرق, شمال] تقريبي، c = مركز [lat, lng]، al = كتابات بديلة للمطابقة مع اسم المحافظة اللي بترجعه الخدمة
+    const GOVS = [
+      { id: "cairo", ar: "القاهرة", en: "Cairo", bb: [31.1, 29.76, 31.68, 30.2], c: [30.04, 31.24], al: ["القاهرة", "cairo", "al qahirah", "el qahira"] },
+      { id: "giza", ar: "الجيزة", en: "Giza", bb: [28.7, 28.0, 31.45, 30.3], c: [30.01, 31.21], al: ["الجيزة", "giza", "gizah", "al jizah", "el giza"] },
+      { id: "alex", ar: "الإسكندرية", en: "Alexandria", bb: [29.45, 30.85, 30.2, 31.35], c: [31.2, 29.92], al: ["الاسكندرية", "alexandria", "al iskandariyah", "el iskandariya"] },
+      { id: "qalyubia", ar: "القليوبية", en: "Qalyubia", bb: [31.0, 30.05, 31.6, 30.55], c: [30.47, 31.18], al: ["القليوبية", "qalyubia", "qalyubiyya", "al qalyubiyah", "kalyoubia", "qaliubiya"] },
+      { id: "sharqia", ar: "الشرقية", en: "Sharqia", bb: [31.2, 30.0, 32.35, 31.15], c: [30.58, 31.5], al: ["الشرقية", "sharqia", "sharkia", "sharqiyya", "ash sharqiyah", "al sharqia"] },
+      { id: "dakahlia", ar: "الدقهلية", en: "Dakahlia", bb: [30.85, 30.75, 32.05, 31.6], c: [31.04, 31.38], al: ["الدقهلية", "dakahlia", "dakahliyya", "daqahlia", "ad daqahliyah"] },
+      { id: "gharbia", ar: "الغربية", en: "Gharbia", bb: [30.5, 30.6, 31.35, 31.1], c: [30.79, 31.0], al: ["الغربية", "gharbia", "gharbiyya", "al gharbiyah"] },
+      { id: "monufia", ar: "المنوفية", en: "Monufia", bb: [30.5, 30.1, 31.2, 30.9], c: [30.55, 31.01], al: ["المنوفية", "monufia", "menofia", "minufiyya", "al minufiyah"] },
+      { id: "beheira", ar: "البحيرة", en: "Beheira", bb: [29.3, 30.15, 31.05, 31.55], c: [31.03, 30.47], al: ["البحيرة", "beheira", "behera", "buhayra", "al buhayrah"] },
+      { id: "kafr", ar: "كفر الشيخ", en: "Kafr El Sheikh", bb: [30.2, 30.9, 31.3, 31.65], c: [31.11, 30.94], al: ["كفر الشيخ", "kafr el sheikh", "kafr ash shaykh", "kafr al sheikh", "kafr el-sheikh"] },
+      { id: "damietta", ar: "دمياط", en: "Damietta", bb: [31.35, 31.15, 31.95, 31.65], c: [31.42, 31.82], al: ["دمياط", "damietta", "dumyat"] },
+      { id: "portsaid", ar: "بورسعيد", en: "Port Said", bb: [32.1, 30.95, 32.6, 31.45], c: [31.26, 32.3], al: ["بورسعيد", "port said", "bur said"] },
+      { id: "ismailia", ar: "الإسماعيلية", en: "Ismailia", bb: [31.8, 29.95, 32.6, 31.0], c: [30.6, 32.27], al: ["الاسماعيلية", "ismailia", "ismailiyya", "al ismailiyah"] },
+      { id: "suez", ar: "السويس", en: "Suez", bb: [32.2, 29.3, 33.0, 30.15], c: [29.97, 32.55], al: ["السويس", "suez", "as suways"] },
+      { id: "nsinai", ar: "شمال سيناء", en: "North Sinai", bb: [32.5, 30.0, 34.4, 31.35], c: [31.13, 33.8], al: ["شمال سيناء", "north sinai", "shamal sina", "shamal sinai"] },
+      { id: "ssinai", ar: "جنوب سيناء", en: "South Sinai", bb: [32.3, 27.7, 34.4, 29.95], c: [27.91, 34.33], al: ["جنوب سيناء", "south sinai", "janub sina", "janub sinai"] },
+      { id: "benisuef", ar: "بني سويف", en: "Beni Suef", bb: [30.5, 28.55, 32.1, 29.5], c: [29.07, 31.1], al: ["بني سويف", "beni suef", "bani suwayf", "beni sweif"] },
+      { id: "faiyum", ar: "الفيوم", en: "Faiyum", bb: [29.2, 28.9, 31.05, 29.75], c: [29.31, 30.84], al: ["الفيوم", "faiyum", "fayoum", "fayum", "al fayyum"] },
+      { id: "minya", ar: "المنيا", en: "Minya", bb: [28.5, 27.55, 31.5, 28.95], c: [28.11, 30.75], al: ["المنيا", "minya", "al minya", "el minya"] },
+      { id: "asyut", ar: "أسيوط", en: "Asyut", bb: [29.0, 26.5, 32.0, 27.75], c: [27.18, 31.18], al: ["اسيوط", "asyut", "assiut", "asyout"] },
+      { id: "sohag", ar: "سوهاج", en: "Sohag", bb: [30.9, 25.9, 32.2, 26.85], c: [26.56, 31.7], al: ["سوهاج", "sohag", "suhaj", "sohaj"] },
+      { id: "qena", ar: "قنا", en: "Qena", bb: [32.2, 25.55, 33.6, 26.55], c: [26.16, 32.72], al: ["قنا", "qena", "qina"] },
+      { id: "luxor", ar: "الأقصر", en: "Luxor", bb: [32.35, 25.15, 33.05, 25.9], c: [25.7, 32.64], al: ["الاقصر", "luxor", "al uqsur"] },
+      { id: "aswan", ar: "أسوان", en: "Aswan", bb: [30.8, 22.0, 34.1, 25.35], c: [24.09, 32.9], al: ["اسوان", "aswan"] },
+      { id: "redsea", ar: "البحر الأحمر", en: "Red Sea", bb: [32.3, 22.0, 36.95, 28.5], c: [27.26, 33.81], al: ["البحر الاحمر", "red sea", "al bahr al ahmar"] },
+      { id: "matrouh", ar: "مطروح", en: "Matrouh", bb: [24.6, 28.8, 29.4, 31.7], c: [31.35, 27.24], al: ["مطروح", "matrouh", "matruh", "marsa matruh"] },
+      { id: "newvalley", ar: "الوادي الجديد", en: "New Valley", bb: [24.6, 21.95, 30.5, 28.6], c: [25.44, 30.55], al: ["الوادي الجديد", "new valley", "al wadi al jadid", "wadi el gedid"] }
+    ];
+    const GOV_BY = {};
+    const normG = x => String(x || '').toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+      .replace(/محافظة/g, ' ').replace(/governorate/g, ' ').replace(/[-_]/g, ' ').replace(/\s+/g, ' ').trim();
+    GOVS.forEach(g => { g.aln = g.al.map(normG); GOV_BY[g.id] = g; });
+    function govName(id) { const g = GOV_BY[id]; return g ? (LANG === 'ar' ? g.ar : g.en) : ''; }
+    function inGov(id, lat, lng) { const g = GOV_BY[id]; return !!g && lng >= g.bb[0] && lng <= g.bb[2] && lat >= g.bb[1] && lat <= g.bb[3]; }
+    // المحافظة اللي نقطة تبعها (الأقرب لمركزها بين المحافظات اللي الصندوق بتاعها بيحتويها)
+    function guessGov(lat, lng) {
+      let best = '', bd = Infinity;
+      GOVS.forEach(g => { if (inGov(g.id, lat, lng)) { const d = haversine(lat, lng, g.c[0], g.c[1]); if (d < bd) { bd = d; best = g.id; } } });
+      return best;
+    }
+    // اسم المحافظة اللي رجعته الخدمة بيطابق أنهي محافظة (null لو مش معروف)
+    function stateGov(st) {
+      const n = normG(st);
+      if (!n) return null;
+      for (const g of GOVS) for (const a of g.aln) if (a.length >= 3 && (n === a || n.indexOf(a) >= 0)) return g.id;
+      return null;
+    }
+    let lastNom = 0;
+    async function nomWait() { const w = Math.max(0, lastNom + 1100 - Date.now()); lastNom = Date.now() + w; if (w) await sleep(w); }
+
+    async function geocode(q, gid) {
+      await proxyReady;
+      const g = GOV_BY[gid];
+      if (!g) return [];
+      const vb = [g.bb[0], g.bb[3], g.bb[2], g.bb[1]].join(',');   // غرب، شمال، شرق، جنوب
+      let url;
+      if (USE_PROXY) url = '/api/geocode?lang=' + LANG + '&vb=' + vb + '&q=' + encodeURIComponent(q);
+      else { await nomWait(); url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&countrycodes=eg&accept-language=' + LANG + '&viewbox=' + vb + '&bounded=1&q=' + encodeURIComponent(q); }
+      const r = await fetch(url);
+      if (!r.ok) throw new Error('net');
+      return (await r.json()).map(x => ({ name: shortName(x.display_name), lat: +x.lat, lng: +x.lon })).filter(p => inGov(gid, p.lat, p.lng));
+    }
+    const SEP = () => (LANG === 'ar' ? '، ' : ', ');
+    // اقتراحات تلقائية جوه محافظة واحدة (Photon على بيانات OpenStreetMap)
+    const sugMemo = new Map();
+    async function suggest(q, gid, signal) {
+      await proxyReady;
+      const g = GOV_BY[gid];
+      if (!g) return [];
+      const key = LANG + '|' + gid + '|' + q.toLowerCase();
+      if (sugMemo.has(key)) return sugMemo.get(key);
+      const bb = g.bb.join(',');
+      let url;
+      if (USE_PROXY) url = '/api/suggest?lang=' + LANG + '&bbox=' + bb + '&lat=' + g.c[0] + '&lng=' + g.c[1] + '&q=' + encodeURIComponent(q);
+      else url = 'https://photon.komoot.io/api/?limit=15&bbox=' + bb + (LANG === 'en' ? '&lang=en' : '') + '&lat=' + g.c[0] + '&lon=' + g.c[1] + '&q=' + encodeURIComponent(q);
+      const r = await fetch(url, { signal });
+      if (!r.ok) throw new Error('net');
+      const j = await r.json();
+      const out = [], seen = new Set();
+      (j.features || []).forEach(ft => {
+        const pr = ft.properties || {}, c = ft.geometry && ft.geometry.coordinates;
+        if (!c || (pr.countrycode && pr.countrycode !== 'EG')) return;
+        if (!inGov(gid, +c[1], +c[0])) return;                    // لازم جوه حدود المحافظة
+        const sg = stateGov(pr.state);
+        if (sg && sg !== gid) return;                              // لو الخدمة قالت محافظة تانية معروفة نستبعده
+        const main = pr.name || [pr.street, pr.housenumber].filter(Boolean).join(' ');
+        if (!main) return;
+        const sec = [];
+        if (pr.name && pr.street && pr.street !== pr.name) sec.push(pr.street);
+        [pr.district, pr.locality, pr.city, pr.county].forEach(x => { if (x && x !== main && !sec.includes(x)) sec.push(x); });
+        const secF = sec.filter(x => g.aln.indexOf(normG(x)) < 0);   // من غير ما نكرر اسم المحافظة
+        const sub = secF.slice(0, 2).join(SEP()), name = main + (sub ? SEP() + sub : '') + SEP() + govName(gid);
+        const k = name + '|' + (+c[1]).toFixed(3) + (+c[0]).toFixed(3);
+        if (seen.has(k)) return; seen.add(k);
+        out.push({ name, main, sub, lat: +c[1], lng: +c[0] });
+      });
+      const res = out.slice(0, 8);
+      sugMemo.set(key, res);
+      return res;
+    }
+    const rnd5 = x => Math.round(x * 1e5) / 1e5;
+    async function fetchRoadRoute(pts) {
+      await proxyReady;
+      const cs = pts.map(p => rnd5(p.lng) + ',' + rnd5(p.lat)).join(';');
+      const url = USE_PROXY ? '/api/route?c=' + encodeURIComponent(cs)
+        : 'https://router.project-osrm.org/route/v1/driving/' + cs + '?overview=full&geometries=geojson';
+      const r = await fetch(url);
+      if (!r.ok) throw err('errService');
+      const j = await r.json();
+      if (j.code !== 'Ok' || !j.routes || !j.routes.length) throw err('errRoute');
+      return { coords: j.routes[0].geometry.coordinates, durationSec: j.routes[0].duration };
+    }
+    const weatherCache = new Map();
+    async function fetchWeather(lat, lng, startMs, endMs) {
+      const s = ymd(startMs - 12 * 3600e3), e = ymd(endMs + 12 * 3600e3);
+      const key = lat.toFixed(2) + ',' + lng.toFixed(2) + ',' + s + ',' + e;
+      if (weatherCache.has(key)) return weatherCache.get(key);
+      await proxyReady;
+      const url = USE_PROXY
+        ? '/api/weather?lat=' + lat.toFixed(2) + '&lng=' + lng.toFixed(2) + '&start=' + s + '&end=' + e
+        : 'https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(2) + '&longitude=' + lng.toFixed(2) +
+        '&hourly=cloud_cover,uv_index,temperature_2m&timezone=auto&start_date=' + s + '&end_date=' + e;
+      const r = await fetch(url);
+      if (!r.ok) throw new Error('weather');
+      const w = parseOpenMeteo(await r.json());
+      if (!w) throw new Error('weather');
+      weatherCache.set(key, w);
+      return w;
+    }
+
+    // ============ حقول الأماكن ============
+    const fields = { from: null, to: null };
+    let fid = 0;
+    function makeField(labelKey, key) {
+      const id = 'fld' + (++fid);
+      const el = document.createElement('div');
+      el.className = 'field';
+      el.innerHTML =
+        '<label for="' + id + '" data-i="' + labelKey + '"></label>' +
+        '<select class="gov"></select>' +
+        '<div class="inwrap"><input type="text" id="' + id + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+        '<button type="button" class="ib" data-act="loc" data-tip="locTip">📍</button>' +
+        '<button type="button" class="ib" data-act="fav" data-tip="favTip">⭐</button>' +
+        '</div><div class="sug" hidden></div>';
+      const input = el.querySelector('input'), sug = el.querySelector('.sug'), govSel = el.querySelector('select');
+      const f = {
+        el, input, sug, govSel, point: null, mode: '', gov: '',
+        setPoint(p, keepGov) {
+          f.point = p; input.value = p ? p.name : ''; sug.hidden = true;
+          if (p && !keepGov && (!f.gov || !inGov(f.gov, p.lat, p.lng))) { const g = guessGov(p.lat, p.lng); if (g) f.setGov(g, true); }
+          f.refresh();
+        },
+        setGov(gid, keep) {
+          f.gov = GOV_BY[gid] ? gid : '';
+          if (!keep) { f.point = null; input.value = ''; sug.hidden = true; }
+          LS.set('gov_' + key, f.gov);
+          f.refresh();
+        },
+        refresh() {
+          govSel.innerHTML = '';
+          const o0 = document.createElement('option'); o0.value = ''; o0.textContent = T('govPick'); govSel.appendChild(o0);
+          GOVS.forEach(g => { const o = document.createElement('option'); o.value = g.id; o.textContent = govName(g.id); govSel.appendChild(o); });
+          govSel.value = f.gov;
+          govSel.setAttribute('aria-label', T('govPick'));
+          input.placeholder = f.gov ? T('phIn', { gov: govName(f.gov) }) : T('phNoGov');
+          input.disabled = !f.gov && !f.point;
+        },
+        text() { return input.value.trim(); }
+      };
+      govSel.addEventListener('change', () => { f.setGov(govSel.value, false); if (f.gov) input.focus(); });
+      let timer, req = 0, ac = null;
+      input.addEventListener('input', () => {
+        f.point = null; clearTimeout(timer); if (ac) ac.abort();
+        const q = f.text();
+        if (!q) { showFav(f, true, false); return; }
+        if (!f.gov || q.length < 2) { sug.hidden = true; return; }
+        timer = setTimeout(async () => {
+          const my = ++req; ac = new AbortController();
+          try {
+            const res = await suggest(q, f.gov, ac.signal);
+            if (my === req && f.text() === q) renderGeoList(f, res);
+          } catch (e) { if (e.name !== 'AbortError' && my === req) sug.hidden = true; }
+        }, 250);
+      });
+      input.addEventListener('keydown', e => {
+        if (sug.hidden) return;
+        const rows = Array.from(sug.querySelectorAll('.srow:not(.static)'));
+        if (!rows.length) return;
+        let i = rows.findIndex(r => r.classList.contains('act'));
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          i = e.key === 'ArrowDown' ? (i + 1) % rows.length : (i <= 0 ? rows.length - 1 : i - 1);
+          rows.forEach((r, k) => r.classList.toggle('act', k === i));
+          rows[i].scrollIntoView({ block: 'nearest' });
+        } else if (e.key === 'Enter' && i >= 0) { e.preventDefault(); rows[i].click(); }
+        else if (e.key === 'Escape') sug.hidden = true;
+      });
+      input.addEventListener('focus', () => { if (!f.text()) showFav(f, true, false); });
+      el.addEventListener('click', e => {
+        const b = e.target.closest('button[data-act]');
+        if (!b) return;
+        const act = b.dataset.act;
+        if (act === 'loc') useLocation(f);
+        else if (act === 'fav') { if (!sug.hidden && f.mode === 'fav') sug.hidden = true; else showFav(f, false, true); }
+      });
+      applyTexts(el);
+      f.setGov(LS.get('gov_' + key, ''), true);
+      return f;
+    }
+    function renderGeoList(f, res) {
+      const sug = f.sug; sug.innerHTML = ''; f.mode = 'geo';
+      if (!res.length) {
+        const d = document.createElement('div'); d.className = 'srow static'; d.textContent = T('noRes', { gov: govName(f.gov) }); sug.appendChild(d);
+      }
+      res.forEach(p => {
+        const d = document.createElement('div'); d.className = 'srow';
+        const box = document.createElement('div');
+        const a = document.createElement('div'); a.className = 'sname'; a.textContent = p.main; box.appendChild(a);
+        if (p.sub) { const b = document.createElement('div'); b.className = 'ssub'; b.textContent = p.sub; box.appendChild(b); }
+        d.appendChild(box);
+        d.onclick = () => f.setPoint({ name: p.name, lat: p.lat, lng: p.lng }, true);
+        sug.appendChild(d);
+      });
+      sug.hidden = false;
+    }
+    function showFav(f, auto, withSave) {
+      const list = LS.get('places', []), sug = f.sug;
+      sug.innerHTML = ''; f.mode = 'fav';
+      list.forEach((p, i) => {
+        const d = document.createElement('div'); d.className = 'srow';
+        const s = document.createElement('span'); s.textContent = '⭐ ' + p.name; d.appendChild(s);
+        d.onclick = () => f.setPoint(p);
+        const x = document.createElement('button'); x.type = 'button'; x.className = 'xbtn'; x.textContent = '✕';
+        x.onclick = ev => { ev.stopPropagation(); const l = LS.get('places', []); l.splice(i, 1); LS.set('places', l); showFav(f, auto, withSave); };
+        d.appendChild(x); sug.appendChild(d);
+      });
+      if (withSave) {
+        const row = document.createElement('div');
+        if (f.point) {
+          row.className = 'saverow';
+          const inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = T('favName'); inp.value = f.point.name.split(/[,،]/)[0].trim();
+          const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = T('favSave');
+          btn.onclick = () => {
+            const name = inp.value.trim() || f.point.name;
+            let l = LS.get('places', []).filter(p => p.name !== name);
+            l.unshift({ name, lat: f.point.lat, lng: f.point.lng });
+            LS.set('places', l.slice(0, 12)); showFav(f, auto, withSave);
+          };
+          row.appendChild(inp); row.appendChild(btn);
+        } else { row.className = 'srow static'; row.textContent = T('favNoPoint'); }
+        sug.appendChild(row);
+      } else if (!list.length && !auto) {
+        const row = document.createElement('div'); row.className = 'srow static'; row.textContent = T('favEmpty'); sug.appendChild(row);
+      }
+      sug.hidden = !sug.children.length;
+    }
+    function useLocation(f) {
+      if (!navigator.geolocation) { setMsg(T('errGeo')); return; }
+      setMsg('');
+      navigator.geolocation.getCurrentPosition(
+        p => { f.setPoint({ name: T('myLocation'), lat: p.coords.latitude, lng: p.coords.longitude }); },
+        () => setMsg(T('errLoc')), { enableHighAccuracy: true, timeout: 15000 });
+    }
+    function swapPlaces() {
+      const a = fields.from, b = fields.to;
+      const pa = a.point, ta = a.input.value, ga = a.gov;
+      a.point = b.point; a.input.value = b.input.value; a.setGov(b.gov, true);
+      b.point = pa; b.input.value = ta; b.setGov(ga, true);
+    }
+    document.addEventListener('click', e => {
+      document.querySelectorAll('.sug').forEach(s => { if (!s.parentElement.contains(e.target)) s.hidden = true; });
+    });
+
+    // ============ الخريطة (Leaflet من CDN، وبتتحمل وقت الحاجة بس) ============
+    // ============ التشغيل ============
+    let ctx = null;          // آخر نتيجة
+    const routeMemo = {};    // طرق في الذاكرة لإعادة الحساب بسرعة
+    function setMsg(t) { $('msg').textContent = t || ''; }
+    function setBanner(key) {
+      const b = $('banner');
+      if (!key) { b.hidden = true; return; }
+      b.textContent = T(key); b.hidden = false; b.dataset.key = key;
+    }
+    function currentVeh() { return $('vehicle').value; }
+    function routeKey(mode, pts) { return mode + '|' + pts.map(p => p.lat.toFixed(4) + ',' + p.lng.toFixed(4)).join(';'); }
+    function cacheGet(key) { const c = LS.get('routes', {}); return c[key] || null; }
+    function cachePut(key, route) {
+      const c = LS.get('routes', {});
+      const flat = []; route.coords.forEach(p => flat.push(rnd5(p[0]), rnd5(p[1])));
+      c[key] = { t: Date.now(), d: route.durationSec, c: flat };
+      const keys = Object.keys(c).sort((a, b) => c[b].t - c[a].t);
+      keys.slice(10).forEach(k => delete c[k]);
+      let ok = LS.set('routes', c);
+      if (!ok) { keys.slice(3).forEach(k => delete c[k]); LS.set('routes', c); }
+    }
+    function unflat(c) { const out = []; for (let i = 0; i < c.length; i += 2) out.push([c[i], c[i + 1]]); return out; }
+
+    async function getRoute(pts, mode, key, opts) {
+      if (mode === 'line') {
+        return { coords: densify(pts.map(p => [p.lng, p.lat]), 300), durationSec: null, fromCache: false };
+      }
+      if (opts.reuse && routeMemo[key]) return routeMemo[key];
+      let route;
+      try {
+        if (navigator.onLine === false) throw new TypeError('offline');
+        route = await fetchRoadRoute(pts);
+        route.fromCache = false;
+        cachePut(key, route);
+      } catch (e) {
+        const hit = cacheGet(key);
+        if (hit && (e instanceof TypeError || e.key === 'errService')) route = { coords: unflat(hit.c), durationSec: hit.d, fromCache: true };
+        else throw e;
+      }
+      routeMemo[key] = route;
+      return route;
+    }
+
+    async function run(opts) {
+      opts = opts || {};
+      const btn = $('go');
+      setMsg(''); btn.disabled = true; btn.textContent = T('calculating');
+      try {
+        const list = [fields.from, fields.to];
+        for (const f of list) {
+          if (!f.point) {
+            const q = f.text();
+            if (!q) throw err('errNoPlace');
+            if (!f.gov) throw err('errNoGov');
+            let res = [];
+            try { res = await suggest(q, f.gov); } catch (e) { res = []; }
+            if (!res.length) res = await geocode(q, f.gov);
+            if (!res.length) throw err('errNotFound', { q: q + ' (' + govName(f.gov) + ')' });
+            f.setPoint(res[0], true);
+          }
+        }
+        const pts = list.map(f => f.point);
+        const veh = currentVeh();
+        const mode = LINE_MODES.includes(veh) ? 'line' : 'road';
+        const key = routeKey(mode, pts);
+        const route = await getRoute(pts, mode, key, opts);
+        const dist = pathLength(route.coords);
+        if (dist < 100) throw err('errClose');
+
+        const tv = $('time').value, dv = $('date').value;
+        if (!tv || !dv) throw err('errTime');
+        const [h, m] = tv.split(':').map(Number), [Y, M, D] = dv.split('-').map(Number);
+        const startMs = new Date(Y, M - 1, D, h, m).getTime();
+
+        let durMs;
+        if (mode === 'line') durMs = dist * LINE_DETOUR / (SPEEDS[veh] / 3.6) * 1000;
+        else durMs = route.durationSec * 1000 * (TRAFFIC[veh] || TRAFFIC_DEFAULT);
+
+        const mid = route.coords[Math.floor(route.coords.length / 2)];
+        let weather = null, weatherFailed = false;
+        if (navigator.onLine === false) weatherFailed = true;
+        else { try { weather = await fetchWeather(mid[1], mid[0], startMs, startMs + durMs + 3600e3); } catch (e) { weatherFailed = true; } }
+        const prep = prepare(route.coords);
+        const res = evaluate(prep, startMs, durMs);
+        // الألوان محسوبة على سما صافية عن قصد: الغيم مش داخل في الحساب نهائيًا، وبيتعرض كرسالة بس.
+        const sm = summarizeSeats(veh, seatExposure(prep, startMs, durMs, veh));
+        const first = route.coords[0];
+        const sunT = sunTimes(startMs, first[1], first[0]);
+
+        ctx = {
+          key, pts, veh, mode, route, prep, startMs, durMs, res, sm, pick: null, weather, weatherFailed, sunT,
+          names: { from: pts[0].name, to: pts[pts.length - 1].name }
+        };
+        saveRecent(pts, veh);
+        renderResult(true);
+      } catch (e) {
+        if (e.key) setMsg(T(e.key, e.params));
+        else setMsg(T('errNet'));
+      } finally {
+        btn.disabled = false; btn.textContent = T('calc');
+      }
+    }
+
+    // ============ عرض النتيجة ============
+    function seatLabel(s) { return T('seatLbl', { row: T('rowN', { n: s.row + 1 }), pos: T(s.pos) }); }
+    function bestLabel() {
+      const sm = ctx.sm, rows = new Set(sm.best.map(i => sm.seats[i].row));
+      if (sm.best.length > 1 && rows.size === 1) return T('rowN', { n: sm.seats[sm.best[0]].row + 1 });
+      return seatLabel(sm.bestSeat) + (sm.best.length > 1 ? T(sm.bestBlue ? 'orBlue' : 'orSimilar') : '');
+    }
+    function seatInfoText(sm, s) {
+      return T('seatInfo', { seat: seatLabel(s), state: T('st_' + s.cls), a: Math.round(s.eq / 60000), b: mins(sm.total), p: Math.round(s.e * 100) });
+    }
+    function renderLegend(el) {
+      el.innerHTML = ['blue', 'yellow', 'red'].map(c => '<div><i class="sw c-' + c + '"></i>' + esc(T('leg_' + c)) + '</div>').join('');
+    }
+    // بيرسم العربية من فوق (القدّام فوق) وكل كرسي بلونه
+    function renderSeatMap(el, sm, opts) {
+      opts = opts || {};
+      const V = vehicleSeats(ctx.veh), showStar = !sm.allBlue && !sm.bestBlue;
+      el.innerHTML = ''; el.className = 'veh v-' + ctx.veh + (opts.animate ? ' enter' : '');
+      ['vlight l', 'vlight r', 'vtail l', 'vtail r', 'vmir l', 'vmir r', 'vwheel l f', 'vwheel r f', 'vwheel l b', 'vwheel r b'].concat(VEXTRA[ctx.veh] || []).forEach(c => {
+        const d = document.createElement('div'); d.className = c; el.appendChild(d);
+      });
+      const wind = document.createElement('div'); wind.className = 'vwind'; wind.textContent = '⬆ ' + T('seatFront'); el.appendChild(wind);
+      V.rows.forEach(r => {
+        const row = document.createElement('div'); row.className = 'vrow' + (r.bayBreak ? ' bay' : ''); row.style.setProperty('--r', r.seatRow == null ? 0 : r.seatRow);
+        const num = document.createElement('div'); num.className = 'vnum'; num.textContent = r.hasSeat ? String(r.seatRow + 1) : ''; row.appendChild(num);
+        r.cells.forEach(c => {
+          if (c.t === 'seat') {
+            const st = sm.seats[c.id], star = showStar && sm.best.indexOf(st.id) >= 0;
+            const b = document.createElement('button'); b.type = 'button';
+            b.className = 'seat c-' + st.cls + ' f-' + st.face + (star ? ' star' : '') + (opts.selected === st.id ? ' sel' : '');
+            b.textContent = opts.selected === st.id ? '📍' : star ? '⭐' : st.cls === 'red' ? '☀' : st.cls === 'yellow' ? '◐' : '';
+            b.setAttribute('aria-label', seatInfoText(sm, st));
+            b.onclick = () => { if (opts.onPick) opts.onPick(st); };
+            row.appendChild(b);
+          } else {
+            const d = document.createElement('div');
+            if (c.t === 'driver') { d.className = 'seat drv'; d.textContent = T('seatDriver'); }
+            else d.className = c.t === 'aisle' ? 'aisle' : 'gapc';
+            row.appendChild(d);
+          }
+        });
+        el.appendChild(row);
+      });
+    }
+    // الجهة اللي الشمس جاية منها (بتتحول لوهج دافي على جنب العربية)
+    function sunSides(sm) {
+      const p = sm.insP || {};
+      return {
+        f: sm.ins === 'ins_back' || p.fb === 'word_back',
+        b: sm.ins === 'ins_front' || p.fb === 'word_front',
+        r: sm.ins === 'ins_left' || p.lr === 'word_left',
+        l: sm.ins === 'ins_right' || p.lr === 'word_right'
+      };
+    }
+    function paintSunSide(el, sm) {
+      const s = sunSides(sm), glow = (deg, w) => 'linear-gradient(' + deg + 'deg,rgba(255,182,39,' + w + '),transparent 55%)';
+      const set = (name, on, deg) => { if (on && !sm.allBlue) el.style.setProperty(name, glow(deg, .34)); else el.style.removeProperty(name); };
+      set('--gr', s.r, 270); set('--gl', s.l, 90); set('--gf', s.f, 180); set('--gb', s.b, 0);
+    }
+    function renderSeatCard(animate) {
+      const sm = ctx.sm, info = $('seatInfo');
+      renderSeatMap($('seatMap'), sm, { selected: ctx.pick, animate: !!animate, onPick: st => { ctx.pick = ctx.pick === st.id ? null : st.id; renderSeatCard(false); } });
+      paintSunSide($('seatMap'), sm);
+      renderLegend($('seatLegend'));
+      if (ctx.pick != null) { info.textContent = seatInfoText(sm, sm.seats[ctx.pick]); info.className = 'seatinfo on'; }
+      else { info.textContent = T('seatTip') + (sm.allBlue || sm.bestBlue ? '' : ' ' + T('seatStarNote')); info.className = 'seatinfo'; }
+    }
+
+    function renderResult(drawMapToo) {
+      if (!ctx) return;
+      $('result').hidden = false;
+      renderBig(); renderSeatCard(!!drawMapToo); renderInfo(); renderStrip(); renderShare();
+      $('note').textContent = T('note') + (ctx.mode === 'line' ? ' ' + T('noteLine') : '');
+      if (drawMapToo) $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    const SEAT_ICON = '<svg viewBox="0 0 24 24"><path d="M8 11V6.5A2.5 2.5 0 0 1 10.5 4h3A2.5 2.5 0 0 1 16 6.5V11"/><path d="M5 11.5h14a1.5 1.5 0 0 1 1.5 1.5v3.5h-17V13A1.5 1.5 0 0 1 5 11.5z"/><path d="M6 16.5V20M18 16.5V20"/></svg>';
+    const OK_ICON = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    function renderBig() {
+      const { sm, res } = ctx, big = $('big');
+      big.className = 'card big';
+      let html;
+      if (sm.allBlue) {
+        big.classList.add('ok');
+        const night = (res.sum.night + res.sum.high) > 0.5 * res.total;
+        const why = night ? T('why_night') : T('why_far');
+        html = '<div class="bigic">' + OK_ICON + '</div><div class="bigtx"><div class="ans">' + esc(T('sitAny')) + '</div><div class="why">' + esc(why) + '</div></div>';
+      } else {
+        const best = Math.round(sm.bestSeat.eq / 60000), worst = Math.round(sm.worst.eq / 60000), tot = Math.max(1, sm.total);
+        const w = v => Math.max(3, Math.min(100, v / tot * 100)).toFixed(1) + '%';
+        html = '<div class="bigic">' + SEAT_ICON + '</div><div class="bigtx"><div class="ans">' + esc(T('sitAt', { seat: bestLabel() })) + '</div>' +
+          '<div class="why">' + esc(T(sm.ins, sm.insP ? { fb: T(sm.insP.fb), lr: T(sm.insP.lr) } : null)) + '</div></div>' +
+          '<div class="cmp">' +
+          '<div><span>' + esc(T('barBest')) + '</span><div class="tr"><i style="width:' + w(sm.bestSeat.eq) + ';background:var(--left)"></i></div><b>' + best + ' ' + esc(T('min')) + '</b></div>' +
+          '<div><span>' + esc(T('barWorst')) + '</span><div class="tr"><i style="width:' + w(sm.worst.eq) + ';background:var(--right)"></i></div><b>' + worst + ' ' + esc(T('min')) + '</b></div>' +
+          '</div>';
+      }
+      big.innerHTML = html;
+    }
+    function uvLabel(u) { return u < 3 ? T('uv_low') : u < 6 ? T('uv_mod') : u < 8 ? T('uv_high') : u < 11 ? T('uv_vhigh') : T('uv_ext'); }
+    function renderInfo() {
+      const { startMs, durMs, weather, sunT, route } = ctx, endMs = startMs + durMs, lines = [];
+      lines.push(['', T('durText', { n: mins(durMs) }), '⏱']);
+      if (route.fromCache) lines.push(['', T('fromCache'), '💾']);
+      if (weather) {
+        const c = interp(weather, weather.cloud, startMs), t = interp(weather, weather.temp, startMs), u = interp(weather, weather.uv, startMs);
+        if (c != null) {
+          lines.push(['', T('wLine', { c: Math.round(c), t: t == null ? '–' : Math.round(t), u: u == null ? '–' : nf.format(u), l: u == null ? '–' : uvLabel(u) }), '⛅']);
+          const ca = cloudAverage(weather, startMs, endMs);
+          if (ca != null && ca >= CLOUD_MSG_MIN) lines.push(['', T('cloudNote', { c: Math.round(ca) }), '☁️']);
+        }
+      } else if (ctx.weatherFailed) lines.push(['', T('wFail'), '📡']);
+      if (sunT.rise && sunT.set) lines.push(['', T('sunLine', { r: fmtT(sunT.rise), s: fmtT(sunT.set) }), '🌅']);
+      if (sunT.set) {
+        if (startMs < sunT.set && endMs > sunT.set) lines.push(['warn', T('warnCross', { s: fmtT(sunT.set) }), '⚠️']);
+        else if (startMs < sunT.set && endMs > sunT.set - 3600e3) lines.push(['warn', T('warnGolden', { s: fmtT(sunT.set) }), '⚠️']);
+      }
+      if (sunT.rise && startMs < sunT.rise + 3600e3 && endMs > sunT.rise) lines.push(['warn', T('warnRise'), '⚠️']);
+      $('info').innerHTML = lines.map(l => '<div class="line ' + l[0] + '"><span class="li">' + (l[2] || '•') + '</span><span>' + esc(l[1]) + '</span></div>').join('');
+    }
+    function renderStrip() {
+      const { res, startMs, durMs } = ctx, strip = $('strip');
+      strip.innerHTML = '';
+      const segs = [];
+      res.chunks.forEach(c => {
+        const w = c.t1 - c.t0, last = segs[segs.length - 1];
+        if (last && last.cls === c.cls) last.w += w; else segs.push({ cls: c.cls, w });
+      });
+      segs.forEach(s => {
+        const i = document.createElement('i');
+        i.className = 'p-' + s.cls;
+        i.style.width = (s.w / res.total * 100) + '%';
+        i.style.backgroundColor = 'var(--' + (s.cls === 'front' || s.cls === 'back' ? 'neutral' : s.cls === 'high' ? 'night' : s.cls) + ')';
+        strip.appendChild(i);
+      });
+      $('t0').textContent = fmtT(startMs);
+      $('t1').textContent = fmtT(startMs + durMs) + ' (' + mins(durMs) + ' ' + T('min') + ')';
+      const m = res.sum;
+      $('legend').innerHTML =
+        '<span><i class="dot p-right" style="background-color:var(--right)"></i>→ ' + T('legRight') + ' (' + mins(m.right) + ' ' + T('min') + ')</span>' +
+        '<span><i class="dot p-left" style="background-color:var(--left)"></i>← ' + T('legLeft') + ' (' + mins(m.left) + ' ' + T('min') + ')</span>' +
+        '<span><i class="dot p-front" style="background-color:var(--neutral)"></i>↕ ' + T('legFB') + ' (' + mins(m.front + m.back) + ' ' + T('min') + ')</span>' +
+        '<span><i class="dot" style="background-color:var(--night)"></i>☾ ' + T('legNight') + ' (' + mins(m.night + m.high) + ' ' + T('min') + ')</span>';
+    }
+    // ---- مشاركة ----
+    function buildState() {
+      const p = x => [x.name, rnd5(x.lat), rnd5(x.lng)];
+      const o = { f: p(ctx.pts[0]), t: p(ctx.pts[ctx.pts.length - 1]), ve: ctx.veh, tm: hhmm(ctx.startMs) };
+      if (ymd(ctx.startMs) !== ymd(Date.now())) o.d = ymd(ctx.startMs);
+      return o;
+    }
+    function shareUrl() { return location.origin + location.pathname + '#' + b64e(JSON.stringify(buildState())); }
+    function shareText() {
+      const ans = ctx.sm.allBlue ? T('shareAny') : T('shareSeat', { seat: bestLabel() });
+      return T('shareText', { ans, from: ctx.names.from, to: ctx.names.to, time: fmtT(ctx.startMs) });
+    }
+    function renderShare() {
+      $('btnShare').hidden = !navigator.share;
+      $('btnWa').href = 'https://wa.me/?text=' + encodeURIComponent(shareText() + '\n' + shareUrl());
+    }
+    $('btnShare').onclick = () => { if (ctx) navigator.share({ title: T('title'), text: shareText(), url: shareUrl() }).catch(() => { }); };
+    $('btnCopy').onclick = async () => {
+      if (!ctx) return;
+      const url = shareUrl();
+      try { await navigator.clipboard.writeText(url); }
+      catch (e) { const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) { } ta.remove(); }
+      const sp = $('btnCopy').querySelector('span'); sp.textContent = T('copied');
+      setTimeout(() => { sp.textContent = T('copyBtn'); }, 1800);
+    };
+
+    // ---- آخر المشاوير ----
+    function saveRecent(pts, veh) {
+      const p = x => ({ name: x.name, lat: rnd5(x.lat), lng: rnd5(x.lng) });
+      const item = { f: p(pts[0]), t: p(pts[pts.length - 1]), veh, ts: Date.now() };
+      const k = routeKey(LINE_MODES.includes(veh) ? 'line' : 'road', pts);
+      let l = LS.get('recent', []).filter(x => routeKey(LINE_MODES.includes(x.veh) ? 'line' : 'road', [x.f, x.t]) !== k);
+      l.unshift(item); LS.set('recent', l.slice(0, 6));
+      renderRecent();
+    }
+    function renderRecent() {
+      const l = LS.get('recent', []), box = $('recentList');
+      $('recentCard').hidden = !l.length;
+      box.innerHTML = '';
+      l.forEach((x, i) => {
+        const b = document.createElement('button'); b.type = 'button';
+        b.innerHTML = '<span class="rv">' + ({ car: '🚗', train: '🚆', tram: '🚋', bus: '🚌' }[x.veh] || '🚐') + '</span><span class="rt"><b>' + esc(shortName(x.f.name)) + '</b><i>' + (LANG === 'ar' ? '←' : '→') + '</i><b>' + esc(shortName(x.t.name)) + '</b></span>';
+        b.onclick = () => {
+          fields.from.setPoint(x.f); fields.to.setPoint(x.t);
+          $('vehicle').value = x.veh; syncVehicle(); run();
+        };
+        box.appendChild(b);
+      });
+    }
+    $('recentClear').onclick = () => { LS.set('recent', []); renderRecent(); };
+
+    // ============ ربط الواجهة ============
+    const VI = {
+      microbus: '<svg viewBox="0 0 40 26"><path d="M4 19V8a3 3 0 0 1 3-3h19c2 0 3.200.8 4.300 2.300L36 13v6"/><path d="M4 19h32"/><path d="M10 9h6v5h-6zM19 9h7l3 5H19z"/><circle cx="11" cy="20" r="2.600"/><circle cx="29" cy="20" r="2.600"/></svg>',
+      minivan: '<svg viewBox="0 0 40 26"><path d="M3 19v-5l4-6h14c3 0 5 1.600 7 4.500L36 15v4"/><path d="M3 19h33"/><path d="M12 9h5v4H9zM20 9h5l3 4H20z"/><circle cx="11" cy="20" r="2.600"/><circle cx="28" cy="20" r="2.600"/></svg>',
+      bus: '<svg viewBox="0 0 40 26"><rect x="3" y="4" width="34" height="15" rx="3"/><path d="M3 12h34M12 4v8M21 4v8M30 4v8"/><circle cx="11" cy="20" r="2.600"/><circle cx="29" cy="20" r="2.600"/></svg>',
+      car: '<svg viewBox="0 0 40 26"><path d="M3 19v-4c0-1 .6-1.800 1.600-2l4-1 3-4c.5-.6 1.200-1 2-1h10c1 0 1.800.4 2.400 1.200L30 12l5 1c1 .2 2 1 2 2.200V19"/><path d="M3 19h34"/><circle cx="11" cy="20" r="2.600"/><circle cx="29" cy="20" r="2.600"/></svg>',
+      train: '<svg viewBox="0 0 40 26"><rect x="2" y="5" width="36" height="13" rx="3.500"/><path d="M2 15h36"/><path d="M6 8h4v3.500H6zM12.500 8h4v3.500h-4zM19 8h4v3.500h-4zM25.500 8h4v3.500h-4z"/><path d="M32 7.500h3.500V15H32z"/><circle cx="9" cy="20.500" r="1.800"/><circle cx="14" cy="20.500" r="1.800"/><circle cx="26" cy="20.500" r="1.800"/><circle cx="31" cy="20.500" r="1.800"/><path d="M1 23.500h38"/></svg>',
+      tram: '<svg viewBox="0 0 40 26"><path d="M20 1.500v3M14 1.500h12M20 4.500l-4.500 2.500M20 4.500l4.500 2.500"/><path d="M4 19V10a3 3 0 0 1 3-3h26a3 3 0 0 1 3 3v9z"/><path d="M7 10h6v4.500H7zM16 10h6v4.500h-6zM25 10h4v4.500h-4z"/><path d="M31.500 9.500l3 1.500v4h-3z"/><path d="M4 17h32"/><circle cx="11" cy="21" r="1.800"/><circle cx="29" cy="21" r="1.800"/><path d="M1 23.500h38"/></svg>'
+    };
+    const VEXTRA = {
+      train: ['vgang', 'vdoor l a', 'vdoor r a', 'vdoor l b', 'vdoor r b'],
+      tram: ['vpanto', 'vdoor l a', 'vdoor r a', 'vdoor l c', 'vdoor r c', 'vdoor l b', 'vdoor r b']
+    };
+    const VMETA = {
+      microbus: { n: 12, ar: 'ميكروباص', en: 'Microbus' }, minivan: { n: 6, ar: 'تناية', en: 'Minivan' },
+      bus: { n: 40, ar: 'أتوبيس', en: 'Bus' }, car: { n: 4, ar: 'ملاكي', en: 'Car' },
+      train: { n: 40, ar: 'قطر', en: 'Train' }, tram: { n: 40, ar: 'ترام', en: 'Tram' }
+    };
+    function buildVehPicker() {
+      const box = $('vgrid'); box.innerHTML = '';
+      Object.keys(VMETA).forEach(k => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'vchip'; b.dataset.v = k; b.setAttribute('role', 'radio');
+        b.innerHTML = VI[k] + '<b></b><small></small>';
+        b.onclick = () => { $('vehicle').value = k; $('vehicle').dispatchEvent(new Event('change')); };
+        box.appendChild(b);
+      });
+    }
+    function paintVeh() {
+      const cur = currentVeh();
+      $('vgrid').querySelectorAll('.vchip').forEach(b => {
+        const m = VMETA[b.dataset.v];
+        b.querySelector('b').textContent = LANG === 'ar' ? m.ar : m.en;
+        b.querySelector('small').textContent = m.n + ' ' + T('seatsWord');
+        b.setAttribute('aria-checked', String(b.dataset.v === cur));
+      });
+    }
+    // السما في الهيدر بتتغير مع ساعة المشوار، والشمس (أو القمر) بتتحرك على القوس
+    function updateSky() {
+      const hero = $('hero'), v = $('time').value || '12:00', hm = v.split(':').map(Number), t = hm[0] + (hm[1] || 0) / 60;
+      const ph = t >= 5 && t < 7.5 ? 'dawn' : t >= 7.5 && t < 16.5 ? 'day' : t >= 16.5 && t < 19 ? 'dusk' : 'night';
+      hero.className = 'hero ph-' + ph;
+      let p = (t >= 5 && t <= 19) ? (t - 6) / 12 : (t > 19 ? t - 18 : t + 6) / 12;
+      p = Math.min(1.1, Math.max(-0.1, p));
+      hero.style.setProperty('--sx', (8 + 84 * p) + '%');
+      hero.style.setProperty('--sy', (74 - 240 * p * (1 - p)) + '%');
+    }
+    function syncVehicle() { LS.set('vehicle', currentVeh()); paintVeh(); }
+    function setupStatic() {
+      buildVehPicker();
+      $('time').addEventListener('input', updateSky);
+      fields.from = makeField('from', 'from');
+      fields.to = makeField('to', 'to');
+      $('slotFrom').appendChild(fields.from.el);
+      $('slotTo').appendChild(fields.to.el);
+      $('swap').onclick = swapPlaces;
+      $('form').addEventListener('submit', e => { e.preventDefault(); run(); });
+      $('vehicle').addEventListener('change', syncVehicle);
+      $('btnLang').onclick = () => { LANG = LANG === 'ar' ? 'en' : 'ar'; LS.set('lang', LANG); applyLang(); };
+      $('btnTheme').onclick = () => { THEME = THEME === 'auto' ? 'light' : THEME === 'light' ? 'dark' : 'auto'; LS.set('theme', THEME); applyTheme(); };
+      window.addEventListener('online', () => setBanner(null));
+      window.addEventListener('offline', () => setBanner('offline'));
+      const n = new Date();
+      $('time').value = pad(n.getHours()) + ':' + pad(n.getMinutes());
+      $('date').value = ymd(n.getTime());
+      const sv = LS.get('vehicle', 'microbus'); if ($('vehicle').querySelector('option[value="' + sv + '"]')) $('vehicle').value = sv;
+      syncVehicle();
+    }
+    function applyLang() {
+      document.documentElement.lang = LANG;
+      document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+      document.title = T('title');
+      applyTexts(document);
+      [fields.from, fields.to].forEach(f => { if (f) f.refresh(); });
+      $('btnLang').textContent = LANG === 'ar' ? 'EN' : 'ع';
+      const kb = $('banner'); if (!kb.hidden && kb.dataset.key) kb.textContent = T(kb.dataset.key);
+      $('note').textContent = T('note');
+      renderRecent(); paintVeh();
+      if (ctx) renderResult(false);
+    }
+
+    // ---- فتح رابط مشاركة ----
+    function loadFromHash() {
+      const h = location.hash.slice(1);
+      if (!h) return false;
+      try {
+        const o = JSON.parse(b64d(h));
+        const pt = a => ({ name: String(a[0]).slice(0, 120), lat: +a[1], lng: +a[2] });
+        const f = pt(o.f), t = pt(o.t);
+        if (![f.lat, f.lng, t.lat, t.lng].every(isFinite)) return false;
+        fields.from.setPoint(f); fields.to.setPoint(t);
+        if (o.ve && $('vehicle').querySelector('option[value="' + o.ve + '"]')) $('vehicle').value = o.ve;
+        if (/^\d\d:\d\d$/.test(o.tm || '')) $('time').value = o.tm;
+        if (/^\d{4}-\d\d-\d\d$/.test(o.d || '')) $('date').value = o.d;
+        syncVehicle();
+        return true;
+      } catch (e) { return false; }
+    }
+
+    setupStatic();
+    applyTheme();
+    applyLang();
+    if (navigator.onLine === false) setBanner('offline');
+    if (loadFromHash()) run();
+    requestAnimationFrame(() => requestAnimationFrame(updateSky));
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));
+    }
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js'
+    data-cf-beacon='{"token": "43522f5f311847e49122aaebb7209891"}'></script><!-- End Cloudflare Web Analytics -->
+
 </body>
+
 </html>
