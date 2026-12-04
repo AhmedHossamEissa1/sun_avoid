@@ -100,8 +100,8 @@ Anyone who rides public transport in a hot, sunny country knows the question: *w
 No build step needed.
 
 ```bash
-git clone https://github.com/<your-username>/<repo-name>.git
-cd <repo-name>
+git clone https://github.com/AhmedHossamEissa1/sun_avoid.git
+cd sun_avoid
 
 # serve the folder with any static server (needed for the service worker)
 npx serve .
